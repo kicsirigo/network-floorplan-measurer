@@ -20,6 +20,13 @@ const i18n = {
             layerWalls: "RF Walls", layerCctv: "Camera FOV", layerWifi: "Wi-Fi Heatmap", layerLabels: "Cable Labels & Notes", layerDarkFloorplan: "Dark Blueprint Mode",
             swDeviceName: "Name:", swDeviceNamePh: "Device name", swPorts: "Ports:",
             swPreset: "Model:", swPresetCustom: "Custom", swPrice: "Price ($):",
+            swSource: "Spec", swSourceTitle: "Open official specification / datasheet",
+            btnRequestDevice: "Request", titleRequestDevice: "Missing device? Request on GitHub",
+            reqDevTitle: "Request Missing Device", reqDevDesc: "Fill in the device details below to open a pre-filled GitHub Issue request.",
+            reqDevType: "Category", reqDevName: "Device name", reqDevNamePh: "e.g. TP-Link EAP670 / MikroTik wAP ac",
+            reqDevCountry: "Country / Region", reqDevCountryPh: "e.g. Hungary / EU / Global",
+            reqDevEnv: "Environment", reqDevUrl: "Spec URL (optional)", reqDevUrlPh: "https://...",
+            reqDevSubmit: "Open GitHub Issue", reqDevNameRequired: "Please enter a device name.", reqDevOpened: "GitHub Issue draft opened",
             swPoeBudget: "PoE Budget (W):", swPoeDraw: "PoE Draw (W):",
             swFovAngle: "FOV (deg):", swFovRot: "Dir (deg):", swFovRange: "Range (m):", swRackCap: "Rack U:",
             swEditorPlaceholder: "Click a port to configure it.",
@@ -94,6 +101,13 @@ const i18n = {
             layerWalls: "RF Falak", layerCctv: "Kamera látószög", layerWifi: "Wi-Fi hőtérkép", layerLabels: "Címkék és jegyzetek", layerDarkFloorplan: "Sötét alaprajz mód",
             swDeviceName: "Név:", swDeviceNamePh: "Eszköz neve", swPorts: "Portok:",
             swPreset: "Modell:", swPresetCustom: "Egyéni", swPrice: "Ár ($):",
+            swSource: "Forrás", swSourceTitle: "Hivatalos specifikáció / adatlap megnyitása",
+            btnRequestDevice: "Igénylés", titleRequestDevice: "Hiányzik egy eszköz? Kérd GitHub Issue-ban",
+            reqDevTitle: "Hiányzó eszköz igénylése", reqDevDesc: "Add meg az eszköz adatait egy előre kitöltött GitHub Issue megnyitásához.",
+            reqDevType: "Kategória", reqDevName: "Eszköz neve", reqDevNamePh: "pl. TP-Link EAP670 / MikroTik wAP ac",
+            reqDevCountry: "Ország / Régió", reqDevCountryPh: "pl. Magyarország / EU / Globális",
+            reqDevEnv: "Környezet", reqDevUrl: "Adatlap URL (opcionális)", reqDevUrlPh: "https://...",
+            reqDevSubmit: "GitHub Issue megnyitása", reqDevNameRequired: "Kérlek add meg az eszköz nevét.", reqDevOpened: "GitHub Issue piszkozat megnyitva",
             swPoeBudget: "PoE keret (W):", swPoeDraw: "PoE fogy. (W):",
             swFovAngle: "Szög (fok):", swFovRot: "Irány (fok):", swFovRange: "Táv (m):", swRackCap: "Rack U:",
             swEditorPlaceholder: "Kattints egy portra a konfiguráláshoz.",
@@ -1372,6 +1386,8 @@ const i18n = {
                     e.preventDefault(); closeInfoModal();
                 } else if (document.getElementById('shortcuts-modal-overlay').classList.contains('open')) {
                     e.preventDefault(); closeShortcutsModal();
+                } else if (document.getElementById('request-device-overlay').classList.contains('open')) {
+                    e.preventDefault(); closeRequestDeviceModal();
                 }
             }
             return;
@@ -1473,6 +1489,10 @@ const i18n = {
             }
             if (dialogOverlay.classList.contains('open')) {
                 closeCustomDialog(null);
+                return;
+            }
+            if (document.getElementById('request-device-overlay').classList.contains('open')) {
+                closeRequestDeviceModal();
                 return;
             }
             if (document.getElementById('shortcuts-modal-overlay').classList.contains('open')) {
@@ -1584,6 +1604,7 @@ const i18n = {
     setupModalFocusTrap(document.getElementById('info-modal'));
     setupModalFocusTrap(document.getElementById('dialog-modal'));
     setupModalFocusTrap(document.getElementById('shortcuts-modal'));
+    setupModalFocusTrap(document.getElementById('request-device-modal'));
 
     function getDefaultPortCount(type) {
         if (type === 'switch' || type === 'patch' || type === 'patchpanel') return 24;
@@ -1696,6 +1717,24 @@ const i18n = {
         el.appendChild(list);
     }
 
+    function isSafeHttpsUrl(u) {
+        return typeof u === 'string' && /^https:\/\/[^\s]+$/i.test(u.trim());
+    }
+
+    function updatePresetSourceLink(deviceType, presetId) {
+        const link = document.getElementById('sw-preset-source');
+        if (!link) return;
+        const list = Object.hasOwn(ENGINE.DEVICE_CATALOG, deviceType) ? ENGINE.DEVICE_CATALOG[deviceType] : [];
+        const preset = list.find(x => x.id === presetId);
+        if (preset && isSafeHttpsUrl(preset.source)) {
+            link.href = preset.source;
+            link.classList.remove('hidden');
+        } else {
+            link.removeAttribute('href');
+            link.classList.add('hidden');
+        }
+    }
+
     function populatePresetDropdown(device) {
         const sel = document.getElementById('sw-f-preset');
         sel.replaceChildren();
@@ -1704,13 +1743,22 @@ const i18n = {
         customOpt.textContent = t('swPresetCustom');
         sel.appendChild(customOpt);
         const list = Object.hasOwn(ENGINE.DEVICE_CATALOG, device.type) ? ENGINE.DEVICE_CATALOG[device.type] : [];
+        const groups = Object.create(null);
         list.forEach(item => {
+            const gName = item.group || 'Catalog';
+            if (!Object.hasOwn(groups, gName)) {
+                const og = document.createElement('optgroup');
+                og.label = gName;
+                groups[gName] = og;
+                sel.appendChild(og);
+            }
             const opt = document.createElement('option');
             opt.value = item.id;
             opt.textContent = item.label;
-            sel.appendChild(opt);
+            groups[gName].appendChild(opt);
         });
         sel.value = device.presetId || '';
+        updatePresetSourceLink(device.type, sel.value);
     }
 
     function updateModalPoeBadge(device) {
@@ -1922,6 +1970,7 @@ const i18n = {
         const list = Object.hasOwn(ENGINE.DEVICE_CATALOG, switchModalDevice.type) ? ENGINE.DEVICE_CATALOG[switchModalDevice.type] : [];
         const preset = list.find(x => x.id === pid);
         switchModalDevice.presetId = pid || null;
+        updatePresetSourceLink(switchModalDevice.type, pid);
         if (preset) {
             modalDirty = true;
             if (!switchModalDevice.name) {
@@ -3498,6 +3547,78 @@ const i18n = {
         if (lastFocusedBeforeShortcuts && typeof lastFocusedBeforeShortcuts.focus === 'function') lastFocusedBeforeShortcuts.focus();
         lastFocusedBeforeShortcuts = null;
     }
+
+    const GITHUB_REPO_URL = 'https://github.com/kicsirigo/network-floorplan-measurer';
+    const reqDevOverlay = document.getElementById('request-device-overlay');
+    const reqDevType = document.getElementById('req-dev-type');
+    const reqDevName = document.getElementById('req-dev-name');
+    const reqDevCountry = document.getElementById('req-dev-country');
+    const reqDevEnv = document.getElementById('req-dev-env');
+    const reqDevUrl = document.getElementById('req-dev-url');
+    let lastFocusedBeforeReqDev = null;
+
+    function buildDeviceRequestIssueUrl({ type, name, country, env, specUrl }) {
+        const title = `[Device Request] ${name} (${type.toUpperCase()})`;
+        const lines = [
+            '### Requested Device',
+            `- **Device Name / Model:** ${name}`,
+            `- **Category:** ${type}`,
+            `- **Country / Region:** ${country || 'Not specified'}`,
+            `- **Environment:** ${env || 'Home / SMB'}`,
+            `- **Official Spec / Source URL:** ${specUrl || 'N/A'}`,
+            '',
+            '_Submitted from Measurer App_'
+        ];
+        const params = new URLSearchParams({
+            title,
+            labels: 'device-request',
+            body: lines.join('\n')
+        });
+        return `${GITHUB_REPO_URL}/issues/new?${params.toString()}`;
+    }
+
+    function openRequestDeviceModal() {
+        lastFocusedBeforeReqDev = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        if (switchModalDevice && switchModalDevice.type && switchModalDevice.type !== 'note') {
+            reqDevType.value = switchModalDevice.type;
+        }
+        reqDevName.value = (switchModalDevice && switchModalDevice.name && !switchModalDevice.presetId) ? switchModalDevice.name : '';
+        reqDevCountry.value = lang === 'hu' ? 'Hungary' : '';
+        reqDevUrl.value = '';
+        reqDevOverlay.classList.add('open');
+        reqDevName.focus();
+    }
+
+    function closeRequestDeviceModal() {
+        reqDevOverlay.classList.remove('open');
+        if (lastFocusedBeforeReqDev && typeof lastFocusedBeforeReqDev.focus === 'function') lastFocusedBeforeReqDev.focus();
+        lastFocusedBeforeReqDev = null;
+    }
+
+    document.getElementById('btn-request-device').addEventListener('click', openRequestDeviceModal);
+    document.getElementById('req-dev-close').addEventListener('click', closeRequestDeviceModal);
+    document.getElementById('req-dev-cancel').addEventListener('click', closeRequestDeviceModal);
+    reqDevOverlay.addEventListener('click', e => { if (e.target === reqDevOverlay) closeRequestDeviceModal(); });
+    document.getElementById('req-dev-submit').addEventListener('click', () => {
+        const name = reqDevName.value.trim();
+        if (!name) {
+            showToast(t('reqDevNameRequired'), 'error');
+            reqDevName.focus();
+            return;
+        }
+        const rawUrl = reqDevUrl.value.trim();
+        const specUrl = isSafeHttpsUrl(rawUrl) ? rawUrl : '';
+        const issueUrl = buildDeviceRequestIssueUrl({
+            type: reqDevType.value,
+            name,
+            country: reqDevCountry.value.trim(),
+            env: reqDevEnv.value,
+            specUrl
+        });
+        window.open(issueUrl, '_blank', 'noopener,noreferrer');
+        closeRequestDeviceModal();
+        showToast(t('reqDevOpened'), 'success');
+    });
 
     btnShortcutsModal.addEventListener('click', openShortcutsModal);
     document.getElementById('shortcuts-modal-close').addEventListener('click', closeShortcutsModal);

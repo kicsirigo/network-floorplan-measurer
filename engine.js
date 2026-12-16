@@ -20,38 +20,82 @@
 
     const DEVICE_CATALOG = Object.assign(Object.create(null), {
         router: [
-            { id: 'mikrotik-rb5009', label: 'MikroTik RB5009 (8p, 1U)', portCount: 8, poeBudgetW: 0, poeDrawW: 0, unitPrice: 219, rackUnits: 1 },
-            { id: 'unifi-udm-pro',   label: 'UniFi UDM-Pro (8p, 1U)',   portCount: 8, poeBudgetW: 0, poeDrawW: 0, unitPrice: 379, rackUnits: 1 },
-            { id: 'cisco-isr1100',   label: 'Cisco ISR 1100 (4p, 1U)',  portCount: 4, poeBudgetW: 0, poeDrawW: 0, unitPrice: 650, rackUnits: 1 }
+            // Home / SMB (HU & International)
+            { id: 'mikrotik-hap-ax3',   group: 'Home / SMB', label: 'MikroTik hAP ax3 (5p)',             portCount: 5,  poeBudgetW: 15, poeDrawW: 0, unitPrice: 139, rackUnits: 1, source: 'https://mikrotik.com/product/hap_ax3' },
+            { id: 'mikrotik-rb5009',    group: 'Home / SMB', label: 'MikroTik RB5009UG+S+IN (8p, 1U)',   portCount: 8,  poeBudgetW: 0,  poeDrawW: 0, unitPrice: 219, rackUnits: 1, source: 'https://mikrotik.com/product/rb5009ug_s_in' },
+            { id: 'tplink-er605',       group: 'Home / SMB', label: 'TP-Link Omada ER605 (5p)',          portCount: 5,  poeBudgetW: 0,  poeDrawW: 0, unitPrice: 59,  rackUnits: 1, source: 'https://www.tp-link.com/en/business-networking/omada-sdn-router/er605/' },
+            { id: 'tplink-er7206',      group: 'Home / SMB', label: 'TP-Link Omada ER7206 (6p)',         portCount: 6,  poeBudgetW: 0,  poeDrawW: 0, unitPrice: 149, rackUnits: 1, source: 'https://www.tp-link.com/en/business-networking/omada-sdn-router/er7206/' },
+            { id: 'unifi-ucg-ultra',    group: 'Home / SMB', label: 'Ubiquiti Cloud Gateway Ultra (5p)', portCount: 5,  poeBudgetW: 0,  poeDrawW: 0, unitPrice: 129, rackUnits: 1, source: 'https://store.ui.com/us/en/products/ucg-ultra' },
+            { id: 'unifi-udm-pro',      group: 'Home / SMB', label: 'Ubiquiti UniFi UDM-Pro (8p, 1U)',   portCount: 8,  poeBudgetW: 0,  poeDrawW: 0, unitPrice: 379, rackUnits: 1, source: 'https://store.ui.com/us/en/products/udm-pro' },
+            { id: 'asus-rt-ax86u-pro',  group: 'Home / SMB', label: 'ASUS RT-AX86U Pro (5p)',            portCount: 5,  poeBudgetW: 0,  poeDrawW: 0, unitPrice: 249, rackUnits: 1, source: 'https://www.asus.com/networking-iot-servers/wifi-routers/asus-gaming-routers/rt-ax86u-pro/' },
+            { id: 'avm-fritzbox-7590',  group: 'Home / SMB', label: 'AVM FRITZ!Box 7590 AX (5p, EU)',    portCount: 5,  poeBudgetW: 0,  poeDrawW: 0, unitPrice: 269, rackUnits: 1, source: 'https://en.avm.de/products/fritzbox/fritzbox-7590-ax/' },
+            // Enterprise / Industrial
+            { id: 'mikrotik-ccr2004',   group: 'Enterprise / Industrial', label: 'MikroTik CCR2004-16G-2S+ (18p, 1U)', portCount: 18, poeBudgetW: 0, poeDrawW: 0, unitPrice: 465, rackUnits: 1, source: 'https://mikrotik.com/product/ccr2004_16g_2s_pc' },
+            { id: 'fortigate-60f',      group: 'Enterprise / Industrial', label: 'Fortinet FortiGate 60F (10p)',       portCount: 10, poeBudgetW: 0, poeDrawW: 0, unitPrice: 590, rackUnits: 1, source: 'https://www.fortinet.com/products/next-generation-firewall' },
+            { id: 'cisco-c8200',        group: 'Enterprise / Industrial', label: 'Cisco Catalyst 8200 (6p, 1U)',       portCount: 6,  poeBudgetW: 0, poeDrawW: 0, unitPrice: 1250, rackUnits: 1, source: 'https://www.cisco.com/site/us/en/products/networking/routers/catalyst-8200-series-edge-platforms/index.html' },
+            { id: 'teltonika-rutx50',   group: 'Enterprise / Industrial', label: 'Teltonika RUTX50 (Industrial 5G)',   portCount: 5,  poeBudgetW: 0, poeDrawW: 0, unitPrice: 540, rackUnits: 1, source: 'https://teltonika-networks.com/products/routers/rutx50' },
+            { id: 'teltonika-rut241',   group: 'Enterprise / Industrial', label: 'Teltonika RUT241 (Industrial LTE)',  portCount: 2,  poeBudgetW: 0, poeDrawW: 0, unitPrice: 145, rackUnits: 1, source: 'https://teltonika-networks.com/products/routers/rut241' }
         ],
         switch: [
-            { id: 'unifi-pro-24-poe',  label: 'UniFi Pro 24 PoE (400W, 1U)',   portCount: 24, poeBudgetW: 400, poeDrawW: 0, unitPrice: 699, rackUnits: 1 },
-            { id: 'unifi-lite-16-poe', label: 'UniFi Lite 16 PoE (45W, 1U)',   portCount: 16, poeBudgetW: 45,  poeDrawW: 0, unitPrice: 199, rackUnits: 1 },
-            { id: 'mikrotik-crs328',   label: 'MikroTik CRS328-24P (500W, 1U)',portCount: 24, poeBudgetW: 500, poeDrawW: 0, unitPrice: 399, rackUnits: 1 },
-            { id: 'cisco-c1000-24p',   label: 'Cisco C1000-24P (195W, 1U)',    portCount: 24, poeBudgetW: 195, poeDrawW: 0, unitPrice: 950, rackUnits: 1 }
-        ],
-        patch: [
-            { id: 'pp-24-cat6',  label: '24-Port Cat6 Patch Panel (1U)',  portCount: 24, poeBudgetW: 0, poeDrawW: 0, unitPrice: 45, rackUnits: 1 },
-            { id: 'pp-48-cat6a', label: '48-Port Cat6A Patch Panel (2U)', portCount: 48, poeBudgetW: 0, poeDrawW: 0, unitPrice: 89, rackUnits: 2 }
+            // Home / SMB (HU & International)
+            { id: 'tplink-sg108pe',     group: 'Home / SMB', label: 'TP-Link TL-SG108PE (8p, 64W PoE)',     portCount: 8,  poeBudgetW: 64,  poeDrawW: 0, unitPrice: 59,  rackUnits: 1, source: 'https://www.tp-link.com/en/business-networking/easy-smart-switch/tl-sg108pe/' },
+            { id: 'tplink-sg2210mp',    group: 'Home / SMB', label: 'TP-Link Omada SG2210MP (10p, 150W)',   portCount: 10, poeBudgetW: 150, poeDrawW: 0, unitPrice: 149, rackUnits: 1, source: 'https://www.tp-link.com/en/business-networking/omada-sdn-switch/tl-sg2210mp/' },
+            { id: 'tplink-sg2428p',     group: 'Home / SMB', label: 'TP-Link Omada SG2428P (28p, 250W)',    portCount: 28, poeBudgetW: 250, poeDrawW: 0, unitPrice: 279, rackUnits: 1, source: 'https://www.tp-link.com/en/business-networking/omada-sdn-switch/tl-sg2428p/' },
+            { id: 'mikrotik-css610-8p', group: 'Home / SMB', label: 'MikroTik CSS610-8P-2S+IN (10p, 140W)', portCount: 10, poeBudgetW: 140, poeDrawW: 0, unitPrice: 219, rackUnits: 1, source: 'https://mikrotik.com/product/css610_8p_2s_in' },
+            { id: 'mikrotik-crs328',    group: 'Home / SMB', label: 'MikroTik CRS328-24P-4S+RM (28p, 500W)',portCount: 28, poeBudgetW: 500, poeDrawW: 0, unitPrice: 439, rackUnits: 1, source: 'https://mikrotik.com/product/crs328_24p_4s_rm' },
+            { id: 'unifi-lite-16-poe',  group: 'Home / SMB', label: 'Ubiquiti UniFi Lite 16 PoE (45W)',     portCount: 16, poeBudgetW: 45,  poeDrawW: 0, unitPrice: 199, rackUnits: 1, source: 'https://store.ui.com/us/en/products/usw-lite-16-poe' },
+            { id: 'unifi-pro-24-poe',   group: 'Home / SMB', label: 'Ubiquiti UniFi Pro 24 PoE (400W, 1U)', portCount: 26, poeBudgetW: 400, poeDrawW: 0, unitPrice: 699, rackUnits: 1, source: 'https://store.ui.com/us/en/products/usw-pro-24-poe' },
+            { id: 'zyxel-gs1920-24hp',  group: 'Home / SMB', label: 'Zyxel GS1920-24HPv2 (28p, 375W)',      portCount: 28, poeBudgetW: 375, poeDrawW: 0, unitPrice: 369, rackUnits: 1, source: 'https://www.zyxel.com/global/en/products/switch/8-24-48-port-gbe-smart-managed-switch-gs1920v2-series' },
+            // Enterprise / Industrial
+            { id: 'cisco-c1000-24p',    group: 'Enterprise / Industrial', label: 'Cisco Catalyst 1000-24P (195W, 1U)',   portCount: 28, poeBudgetW: 195, poeDrawW: 0, unitPrice: 950,  rackUnits: 1, source: 'https://www.cisco.com/c/en/us/products/switches/catalyst-1000-series-switches/index.html' },
+            { id: 'cisco-c9200l-24p',   group: 'Enterprise / Industrial', label: 'Cisco Catalyst 9200L-24P (370W, 1U)',  portCount: 28, poeBudgetW: 370, poeDrawW: 0, unitPrice: 1890, rackUnits: 1, source: 'https://www.cisco.com/site/us/en/products/networking/switches/catalyst-9200-series/index.html' },
+            { id: 'aruba-cx6100-24p',   group: 'Enterprise / Industrial', label: 'HPE Aruba CX 6100 24G PoE (370W)',     portCount: 28, poeBudgetW: 370, poeDrawW: 0, unitPrice: 1290, rackUnits: 1, source: 'https://www.arubanetworks.com/products/switches/access/6100-series/' },
+            { id: 'cisco-ie3300',       group: 'Enterprise / Industrial', label: 'Cisco Catalyst IE3300 (Industrial 240W)', portCount: 10, poeBudgetW: 240, poeDrawW: 0, unitPrice: 2150, rackUnits: 1, source: 'https://www.cisco.com/c/en/us/products/switches/catalyst-ie3300-rugged-series/index.html' },
+            { id: 'moxa-eds-p510a',     group: 'Enterprise / Industrial', label: 'Moxa EDS-P510A (Industrial 180W PoE)', portCount: 10, poeBudgetW: 180, poeDrawW: 0, unitPrice: 1120, rackUnits: 1, source: 'https://www.moxa.com/en/products/industrial-network-infrastructure/ethernet-switches/layer-2-managed-switches/eds-p510a-8poe-series' }
         ],
         ap: [
-            { id: 'unifi-u6-pro', label: 'UniFi U6 Pro (13W PoE, 15m)',   portCount: 1, poeDrawW: 13, wifiRadius: 15, unitPrice: 159 },
-            { id: 'unifi-u7-pro', label: 'UniFi U7 Pro (21W PoE, 18m)',   portCount: 1, poeDrawW: 21, wifiRadius: 18, unitPrice: 189 },
-            { id: 'mikrotik-cap', label: 'MikroTik cAP ax (15W PoE, 14m)',portCount: 1, poeDrawW: 15, wifiRadius: 14, unitPrice: 129 }
+            // Home / SMB (HU & International)
+            { id: 'tplink-eap610',      group: 'Home / SMB', label: 'TP-Link Omada EAP610 (AX1800, 12W)',  portCount: 1, poeDrawW: 12, wifiRadius: 13, unitPrice: 89,  source: 'https://www.tp-link.com/en/business-networking/omada-sdn-access-point/eap610/' },
+            { id: 'tplink-eap650',      group: 'Home / SMB', label: 'TP-Link Omada EAP650 (AX3000, 14W)',  portCount: 1, poeDrawW: 14, wifiRadius: 15, unitPrice: 119, source: 'https://www.tp-link.com/en/business-networking/omada-sdn-access-point/eap650/' },
+            { id: 'mikrotik-cap-ax',    group: 'Home / SMB', label: 'MikroTik cAP ax (Wi-Fi 6, 15W)',      portCount: 2, poeDrawW: 15, wifiRadius: 14, unitPrice: 129, source: 'https://mikrotik.com/product/cap_ax' },
+            { id: 'unifi-u6-plus',      group: 'Home / SMB', label: 'Ubiquiti UniFi U6+ (Wi-Fi 6, 9W)',    portCount: 1, poeDrawW: 9,  wifiRadius: 13, unitPrice: 129, source: 'https://store.ui.com/us/en/products/u6-plus' },
+            { id: 'unifi-u6-pro',       group: 'Home / SMB', label: 'Ubiquiti UniFi U6 Pro (13W, 15m)',    portCount: 1, poeDrawW: 13, wifiRadius: 15, unitPrice: 159, source: 'https://store.ui.com/us/en/products/u6-pro' },
+            { id: 'unifi-u7-pro',       group: 'Home / SMB', label: 'Ubiquiti UniFi U7 Pro (Wi-Fi 7, 21W)',portCount: 1, poeDrawW: 21, wifiRadius: 17, unitPrice: 189, source: 'https://store.ui.com/us/en/products/u7-pro' },
+            { id: 'aruba-ion-ap22',     group: 'Home / SMB', label: 'HPE Aruba Instant On AP22 (10W)',     portCount: 1, poeDrawW: 10, wifiRadius: 14, unitPrice: 149, source: 'https://www.arubainstanton.com/products/access-points/access-point-22/' },
+            // Enterprise / Industrial
+            { id: 'mikrotik-wap-ax',    group: 'Enterprise / Industrial', label: 'MikroTik wAP ax (Outdoor/Ind, 12W)',  portCount: 2, poeDrawW: 12, wifiRadius: 18, unitPrice: 89,  source: 'https://mikrotik.com/product/wap_ax' },
+            { id: 'unifi-u6-mesh-pro',  group: 'Enterprise / Industrial', label: 'Ubiquiti U6 Mesh Pro (Outdoor, 9W)',  portCount: 2, poeDrawW: 9,  wifiRadius: 22, unitPrice: 199, source: 'https://store.ui.com/us/en/products/u6-mesh-pro' },
+            { id: 'aruba-ap635',        group: 'Enterprise / Industrial', label: 'HPE Aruba AP-635 (Wi-Fi 6E, 25W)',    portCount: 2, poeDrawW: 25, wifiRadius: 18, unitPrice: 890, source: 'https://www.arubanetworks.com/products/wireless/access-points/indoor-access-points/630-series/' },
+            { id: 'cisco-cw9162i',      group: 'Enterprise / Industrial', label: 'Cisco Catalyst CW9162I (6E, 25W)',    portCount: 1, poeDrawW: 25, wifiRadius: 17, unitPrice: 950, source: 'https://www.cisco.com/site/us/en/products/networking/wireless/access-points/catalyst-9100-series/index.html' },
+            { id: 'ruckus-r650',        group: 'Enterprise / Industrial', label: 'RUCKUS R650 (Enterprise, 25W)',       portCount: 2, poeDrawW: 25, wifiRadius: 18, unitPrice: 820, source: 'https://www.ruckusnetworks.com/products/wireless-access-points/r650/' },
+            { id: 'siemens-w774',       group: 'Enterprise / Industrial', label: 'Siemens SCALANCE W774-1 (Industrial)',portCount: 2, poeDrawW: 12, wifiRadius: 20, unitPrice: 980, source: 'https://mall.industry.siemens.com/mall/en/WW/Catalog/Products/10221647' }
         ],
         camera: [
-            { id: 'cam-dome-4k',   label: '4K PoE Dome (95 deg, 25m, 10W)',   portCount: 1, poeDrawW: 10, fovAngle: 95,  fovRangeM: 25, unitPrice: 149 },
-            { id: 'cam-bullet-4k', label: '4K PoE Bullet (70 deg, 40m, 12W)', portCount: 1, poeDrawW: 12, fovAngle: 70,  fovRangeM: 40, unitPrice: 179 },
-            { id: 'cam-fisheye',   label: '360 Fisheye PoE (180 deg, 15m)',   portCount: 1, poeDrawW: 12, fovAngle: 180, fovRangeM: 15, unitPrice: 249 }
+            // Home / SMB (HU & International)
+            { id: 'hikvision-2143g2',   group: 'Home / SMB', label: 'Hikvision DS-2CD2143G2-I (4MP Dome)',   portCount: 1, poeDrawW: 7,  fovAngle: 103, fovRangeM: 25, unitPrice: 115, source: 'https://www.hikvision.com/en/products/IP-Products/Network-Cameras/Pro-Series-EasyIP-/ds-2cd2143g2-i-u-/' },
+            { id: 'hikvision-2043g2',   group: 'Home / SMB', label: 'Hikvision DS-2CD2043G2-I (4MP Bullet)', portCount: 1, poeDrawW: 7,  fovAngle: 84,  fovRangeM: 35, unitPrice: 119, source: 'https://www.hikvision.com/en/products/IP-Products/Network-Cameras/Pro-Series-EasyIP-/ds-2cd2043g2-i-u-/' },
+            { id: 'dahua-hdw2449t',     group: 'Home / SMB', label: 'Dahua IPC-HDW2449T-S-IL (4MP Eyeball)', portCount: 1, poeDrawW: 8,  fovAngle: 95,  fovRangeM: 30, unitPrice: 99,  source: 'https://www.dahuasecurity.com/products/All-Products/Network-Cameras/WizSense-Series/2-Series/Smart-Dual-Light/IPC-HDW2449T-S-IL' },
+            { id: 'reolink-rlc810a',    group: 'Home / SMB', label: 'Reolink RLC-810A (4K PoE Bullet)',      portCount: 1, poeDrawW: 12, fovAngle: 87,  fovRangeM: 30, unitPrice: 85,  source: 'https://reolink.com/product/rlc-810a/' },
+            { id: 'unifi-g5-turret',    group: 'Home / SMB', label: 'Ubiquiti UniFi G5 Turret Ultra (2K)',   portCount: 1, poeDrawW: 4,  fovAngle: 102, fovRangeM: 25, unitPrice: 99,  source: 'https://store.ui.com/us/en/products/uvc-g5-turret-ultra' },
+            // Enterprise / Industrial
+            { id: 'unifi-g5-pro',       group: 'Enterprise / Industrial', label: 'Ubiquiti UniFi G5 Pro (4K, 10W)',       portCount: 1, poeDrawW: 10, fovAngle: 110, fovRangeM: 35, unitPrice: 379, source: 'https://store.ui.com/us/en/products/uvc-g5-pro' },
+            { id: 'axis-p3265-lve',     group: 'Enterprise / Industrial', label: 'Axis P3265-LVE (Enterprise Outdoor)',   portCount: 1, poeDrawW: 11, fovAngle: 100, fovRangeM: 35, unitPrice: 699, source: 'https://www.axis.com/products/axis-p3265-lve' },
+            { id: 'cam-fisheye-360',    group: 'Enterprise / Industrial', label: '360 Fisheye PoE Dome (180 deg, 12W)',   portCount: 1, poeDrawW: 12, fovAngle: 180, fovRangeM: 16, unitPrice: 289, source: 'https://www.axis.com/products/panoramic-cameras' }
+        ],
+        patch: [
+            { id: 'pp-24-cat6',         group: 'Home / SMB', label: '24-Port Cat6 Patch Panel (1U)',           portCount: 24, poeBudgetW: 0, poeDrawW: 0, unitPrice: 45,  rackUnits: 1, source: 'https://www.digitus.info/en/products/copper-network-technology/patch-panels/' },
+            { id: 'pp-24-keystone',     group: 'Home / SMB', label: '24-Port Shielded Keystone Panel (1U)',    portCount: 24, poeBudgetW: 0, poeDrawW: 0, unitPrice: 55,  rackUnits: 1, source: 'https://www.legrand.com/' },
+            { id: 'pp-48-cat6a',        group: 'Enterprise / Industrial', label: '48-Port Cat6A Shielded Patch Panel (2U)', portCount: 48, poeBudgetW: 0, poeDrawW: 0, unitPrice: 119, rackUnits: 2, source: 'https://www.panduit.com/' }
         ],
         pc: [
-            { id: 'pc-workstation', label: 'Office Workstation (0W)', portCount: 1, poeDrawW: 0, unitPrice: 800 },
-            { id: 'ip-phone-poe',   label: 'IP Phone PoE (5W)',       portCount: 1, poeDrawW: 5, unitPrice: 95 }
+            { id: 'pc-workstation',     group: 'Home / SMB', label: 'Office Workstation (0W)',           portCount: 1, poeDrawW: 0,  unitPrice: 800, source: '' },
+            { id: 'yealink-t43u',       group: 'Home / SMB', label: 'Yealink SIP-T43U IP Phone (PoE 5W)',portCount: 2, poeDrawW: 5,  unitPrice: 109, source: 'https://www.yealink.com/en/product-detail/ip-phone-t43u' },
+            { id: 'plc-industrial',     group: 'Enterprise / Industrial', label: 'Industrial PLC / HMI Terminal', portCount: 2, poeDrawW: 0, unitPrice: 650, source: 'https://www.siemens.com/global/en/products/automation/systems/industrial/plc.html' }
         ],
         rack: [
-            { id: 'rack-12u', label: '12U Wall Cabinet',  rackCapacityU: 12, unitPrice: 240 },
-            { id: 'rack-24u', label: '24U Floor Cabinet', rackCapacityU: 24, unitPrice: 520 },
-            { id: 'rack-42u', label: '42U Server Rack',   rackCapacityU: 42, unitPrice: 890 }
+            { id: 'rack-12u',           group: 'Home / SMB', label: '12U Wall Mount Cabinet',               rackCapacityU: 12, unitPrice: 240, source: 'https://www.digitus.info/en/products/network-and-server-cabinets/' },
+            { id: 'rack-24u',           group: 'Home / SMB', label: '24U Floor Standing Rack (600x800)',    rackCapacityU: 24, unitPrice: 520, source: 'https://www.rittal.com/' },
+            { id: 'rack-42u',           group: 'Enterprise / Industrial', label: '42U Enterprise Server Rack (800x1000)', rackCapacityU: 42, unitPrice: 980, source: 'https://www.apc.com/us/en/product-category/88974-racks-and-accessories/' }
         ]
     });
 

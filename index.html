@@ -8,7 +8,7 @@
     <title>Measurer app</title>
     <script type="module" src="./vendor/pdf.min.mjs" integrity="sha384-6MTG6VynDVMfHzijur0VKc9BdrA6HaXHZd+pK6iGWh2acDj3CibR0CRwHizMoy1N"></script>
     <script defer src="./vendor/jspdf.umd.min.js" integrity="sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3"></script>
-    <link rel="stylesheet" href="style.css?v=3.1">
+    <link rel="stylesheet" href="style.css?v=3.4">
 </head>
 <body data-theme="light">
 
@@ -314,6 +314,14 @@
       <div class="sw-meta-field">
         <label for="sw-f-preset" data-i18n="swPreset">Model:</label>
         <select id="sw-f-preset"></select>
+        <a id="sw-preset-source" class="preset-source-link hidden" href="#" target="_blank" rel="noopener noreferrer" title="Official Specification / Source" data-i18n-title="swSourceTitle">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          <span data-i18n="swSource">Spec</span>
+        </a>
+        <button id="btn-request-device" type="button" class="request-device-btn" title="Missing device? Request on GitHub" data-i18n-title="titleRequestDevice">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span data-i18n="btnRequestDevice">Request</span>
+        </button>
       </div>
       <div class="sw-meta-field">
         <label for="sw-f-price" data-i18n="swPrice">Price ($):</label>
@@ -481,9 +489,62 @@
   </div>
 </div>
 
+<!-- REQUEST MISSING DEVICE MODAL (OPENS GITHUB ISSUE) -->
+<div id="request-device-overlay" class="modal-overlay">
+  <div id="request-device-modal" class="app-modal app-modal-sm" role="dialog" aria-modal="true" aria-labelledby="req-dev-title">
+    <div class="app-modal-header">
+      <div class="app-modal-title">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+        <span id="req-dev-title" data-i18n="reqDevTitle">Request Missing Device</span>
+      </div>
+      <button id="req-dev-close" type="button" class="icon-btn modal-close-btn" title="Close" data-i18n-title="titleClose" aria-label="Close">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="app-modal-body">
+      <p class="dialog-msg" data-i18n="reqDevDesc">Fill in the device details below to open a pre-filled GitHub Issue request.</p>
+      <div class="sw-field-row">
+        <label for="req-dev-type" data-i18n="reqDevType">Category</label>
+        <select id="req-dev-type">
+          <option value="ap">Access Point (AP)</option>
+          <option value="switch">Switch</option>
+          <option value="router">Router</option>
+          <option value="camera">IP Camera</option>
+          <option value="patch">Patch Panel</option>
+          <option value="rack">Rack Cabinet</option>
+          <option value="pc">Endpoint / Other</option>
+        </select>
+      </div>
+      <div class="sw-field-row">
+        <label for="req-dev-name" data-i18n="reqDevName">Device name</label>
+        <input id="req-dev-name" type="text" placeholder="e.g. TP-Link EAP670 / MikroTik wAP ac" data-i18n-placeholder="reqDevNamePh">
+      </div>
+      <div class="sw-field-row">
+        <label for="req-dev-country" data-i18n="reqDevCountry">Country / Region</label>
+        <input id="req-dev-country" type="text" placeholder="e.g. Hungary / EU / Global" data-i18n-placeholder="reqDevCountryPh">
+      </div>
+      <div class="sw-field-row">
+        <label for="req-dev-env" data-i18n="reqDevEnv">Environment</label>
+        <select id="req-dev-env">
+          <option value="Home / SMB">Home / SMB</option>
+          <option value="Enterprise / Industrial">Enterprise / Industrial</option>
+        </select>
+      </div>
+      <div class="sw-field-row">
+        <label for="req-dev-url" data-i18n="reqDevUrl">Spec URL (optional)</label>
+        <input id="req-dev-url" type="url" placeholder="https://..." data-i18n-placeholder="reqDevUrlPh">
+      </div>
+    </div>
+    <div class="app-modal-footer">
+      <button id="req-dev-cancel" type="button" data-i18n="btnCancel">Cancel</button>
+      <button id="req-dev-submit" type="button" class="action" data-i18n="reqDevSubmit">Open GitHub Issue</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
 
-<script defer src="engine.js?v=3.3"></script>
-<script defer src="app.js?v=3.3"></script>
+<script defer src="engine.js?v=3.4"></script>
+<script defer src="app.js?v=3.4"></script>
 </body>
 </html>

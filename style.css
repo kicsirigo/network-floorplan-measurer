@@ -887,7 +887,34 @@ canvas {
 
 .sw-meta-field select {
     padding-right: 22px;
-    max-width: 210px;
+    max-width: 220px;
+}
+
+.preset-source-link,
+.request-device-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 7px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--accent);
+    cursor: pointer;
+}
+
+.preset-source-link:hover,
+.request-device-btn:hover {
+    background: var(--surface);
+    border-color: var(--accent);
+}
+
+.request-device-btn {
+    color: var(--text);
 }
 
 .sw-cam-group {
