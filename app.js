@@ -25,13 +25,31 @@ const i18n = {
             swNotes: "Notes", swNotesPh: "optional notes",
             swClearPort: "Clear Port", swSaveClose: "Save & Close",
             swRackInfo: "This is a rack cabinet. In Select mode (V), drag any edge or corner of the rack on the map to resize it.",
+            swWifiRadius: "Wi-Fi (m):",
             btnScale: "Scale", btnSetScale: "Confirm", btnSelect: "Select", btnMeasure: "Cables", btnWireway: "Wire-way",
             btnNewCable: "New", btnNewWireway: "New", btnConnect: "Connect", btnDelete: "Delete", selectPort: "Select Port", btnUndo: "Undo", btnClear: "Clear All", btnExport: "Export PDF", btnExportPlan: "Save .plan",
+            btnBom: "BOM / CSV", btnCableLabels: "Cable Labels", titleCableLabels: "Show cable length labels on floorplan",
+            btnWifiCoverage: "Wi-Fi Coverage", titleWifiCoverage: "Show AP Wi-Fi coverage radius",
+            btnInfo: "Privacy & Info", titlePdfPrev: "Previous Page", titlePdfNext: "Next Page",
             btnAutosave: "Auto-save", titleAutosave: "Toggle Auto-save to Browser Storage",
             btnWipeStorage: "Wipe Saved", titleWipeStorage: "Wipe saved browser data and reset floorplan",
             confirmWipeStorage: "Remove the floorplan and all saved data from browser storage?",
             sideTitle: "Devices",
-            devRouter: "Router", devSwitch: "Switch", devPatch: "Patch Panel", devAp: "Access Point", devPc: "PC", devRack: "Rack Cabinet",
+            devRouter: "Router", devSwitch: "Switch", devPatch: "Patch Panel", devAp: "Access Point", devPc: "PC", devRack: "Rack Cabinet", devNote: "Text Label / Note",
+            promptNote: "Enter label text:",
+            bomTitle: "Bill of Materials & Patch Schedule", bomSlackPct: "Slack (%):", bomDropM: "Vertical drop / end (m):",
+            bomUncalibrated: "Scale is not calibrated yet — cable lengths will appear after calibration.",
+            bomExportCsv: "Export BOM CSV", bomExportPortsCsv: "Export Patch CSV",
+            bomSecCables: "Cables Summary", bomSecDevices: "Devices Summary", bomSecPorts: "Port Patch Schedule",
+            bomColType: "Type", bomColRuns: "Runs", bomColNet: "Net (m)", bomColTotal: "+Drops & Slack (m)",
+            bomColCount: "Count", bomColNames: "Names",
+            bomColDevice: "Device", bomColPort: "Port", bomColLabel: "Label", bomColVlan: "VLAN", bomColMode: "Mode", bomColConn: "Connected to", bomColNotes: "Notes",
+            bomEmpty: "No items recorded yet.", bomGrandTotal: "Total",
+            infoTitle: "Privacy & Info",
+            infoLocal: "This application runs 100% client-side in your browser. Floorplans, cables, devices, and .plan files are never uploaded to any server. No cookies, analytics, or third-party trackers are used.",
+            infoStorage: "When Auto-save is enabled, workspace data is stored locally in your browser (localStorage). You can toggle Auto-save off or erase all stored data at any time via File > Wipe Saved.",
+            infoHosting: "Static page delivery via GitHub Pages may log visitor IP addresses for operational security under GitHub's Privacy Statement.",
+            infoDisclaimer: "Cable length calculations are estimates for planning purposes. Always verify measurements on site and include appropriate installation slack before purchasing materials.",
             statScaleInvalid: "Invalid value. Try again!",
             promptMeter: "How many meters is this line in reality? (e.g. 12.34)",
             confirmClear: "Are you sure you want to clear all data (cables & devices)?",
@@ -68,13 +86,31 @@ const i18n = {
             swNotes: "Megjegyzés", swNotesPh: "opcionális megjegyzés",
             swClearPort: "Port törlése", swSaveClose: "Mentés és bezárás",
             swRackInfo: "Ez egy rack szekrény. Kijelölés módban (V) húzd a szekrény bármelyik szélét vagy sarkát az átméretezéshez.",
+            swWifiRadius: "Wi-Fi (m):",
             btnScale: "Méretarány", btnSetScale: "Véglegesítés", btnSelect: "Kijelölés", btnMeasure: "Kábelek", btnWireway: "Nyomvonal",
             btnNewCable: "Új", btnNewWireway: "Új", btnConnect: "Összekötés", btnDelete: "Törlés", selectPort: "Válassz Portot", btnUndo: "Vissza", btnClear: "Minden törlése", btnExport: "PDF Export", btnExportPlan: "Mentés .plan",
+            btnBom: "Anyagjegyzék / CSV", btnCableLabels: "Kábel feliratok", titleCableLabels: "Kábelhossz címkék megjelenítése az alaprajzon",
+            btnWifiCoverage: "Wi-Fi lefedettség", titleWifiCoverage: "AP Wi-Fi lefedettségi sugár megjelenítése",
+            btnInfo: "Adatvédelem és infó", titlePdfPrev: "Előző oldal", titlePdfNext: "Következő oldal",
             btnAutosave: "Automatikus mentés", titleAutosave: "Automatikus böngésző-mentés be/ki",
             btnWipeStorage: "Mentés törlése", titleWipeStorage: "Böngészőben tárolt adatok és alaprajz teljes törlése",
             confirmWipeStorage: "Törlöd az alaprajzot és az összes böngészőben tárolt adatot?",
             sideTitle: "Eszközök",
-            devRouter: "Router", devSwitch: "Switch", devPatch: "Patch panel", devAp: "Access Point", devPc: "PC", devRack: "Rack szekrény",
+            devRouter: "Router", devSwitch: "Switch", devPatch: "Patch panel", devAp: "Access Point", devPc: "PC", devRack: "Rack szekrény", devNote: "Szöveges címke / Jegyzet",
+            promptNote: "Add meg a címke szövegét:",
+            bomTitle: "Anyagjegyzék és Port-táblázat", bomSlackPct: "Ráhagyás (%):", bomDropM: "Függőleges leállás / vég (m):",
+            bomUncalibrated: "A méretarány még nincs kalibrálva — a kábelhosszak kalibrálás után jelennek meg.",
+            bomExportCsv: "Anyagjegyzék CSV", bomExportPortsCsv: "Port-táblázat CSV",
+            bomSecCables: "Kábelek összesítése", bomSecDevices: "Eszközök összesítése", bomSecPorts: "Port-bekötési táblázat",
+            bomColType: "Típus", bomColRuns: "Szál", bomColNet: "Nettó (m)", bomColTotal: "+Leállás & Ráhagyás (m)",
+            bomColCount: "Db", bomColNames: "Nevek",
+            bomColDevice: "Eszköz", bomColPort: "Port", bomColLabel: "Címke", bomColVlan: "VLAN", bomColMode: "Mód", bomColConn: "Csatlakozás", bomColNotes: "Megjegyzés",
+            bomEmpty: "Még nincs rögzített elem.", bomGrandTotal: "Összesen",
+            infoTitle: "Adatvédelem és információ",
+            infoLocal: "Az alkalmazás 100%-ban a böngésződben (kliensoldalon) fut. Az alaprajzok, kábelek, eszközök és .plan fájlok soha nem kerülnek feltöltésre szerverre. Nem használunk sütiket, analitikát vagy követőkódokat.",
+            infoStorage: "Bekapcsolt Automatikus mentés esetén a munkaterület csak a saját böngésződben (localStorage) tárolódik. Ez bármikor kikapcsolható, az adatok pedig törölhetők a Fájl > Mentés törlése menüponttal.",
+            infoHosting: "A statikus oldal kiszolgálását a GitHub Pages végzi, amely biztonsági okokból naplózhatja a látogatók IP-címét a GitHub adatvédelmi szabályzata alapján.",
+            infoDisclaimer: "A számított kábelhosszak tervezési becslések. Kivitelezés és anyagrendelés előtt mindig ellenőrizd a helyszíni méreteket és számolj megfelelő ráhagyással.",
             statScaleInvalid: "Érvénytelen érték. Próbáld újra!",
             promptMeter: "Hány méter ez a szakasz a valóságban? (Pl. 12.34)",
             confirmClear: "Biztosan törölsz minden kábelt és eszközt?",
@@ -106,7 +142,7 @@ const i18n = {
     const MAX_WIREWAYS = 1000;
     const MAX_POINTS_PER_PATH = 2000;
     const MAX_PDF_CANVAS_DIM = 4096;
-    const VALID_DEVICE_TYPES = new Set(['router', 'switch', 'patch', 'ap', 'pc', 'rack']);
+    const VALID_DEVICE_TYPES = new Set(['router', 'switch', 'patch', 'ap', 'pc', 'rack', 'note']);
     const VALID_PORT_MODES = new Set(['access', 'trunk', 'uplink']);
     const ALLOWED_IMAGE_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/bmp']);
     const ALLOWED_IMAGE_EXTS = /\.(png|jpe?g|webp|gif|bmp)$/i;
@@ -196,6 +232,10 @@ const i18n = {
             if (Number.isFinite(w)) clean.width = Math.max(30, Math.min(2000, w));
             if (Number.isFinite(h)) clean.height = Math.max(30, Math.min(2000, h));
         }
+        if (type === 'ap' && d.wifiRadius !== undefined) {
+            const wr = Number(d.wifiRadius);
+            if (Number.isFinite(wr)) clean.wifiRadius = Math.max(1, Math.min(100, wr));
+        }
         return clean;
     }
 
@@ -235,13 +275,17 @@ const i18n = {
     const CABLE_TYPES = Object.assign(Object.create(null), { 'default': { color: '#f5bde6', name: 'Default' }, 'cat5e': { color: '#8aadf4', name: 'Cat5e' }, 'cat6': { color: '#a6da95', name: 'Cat6' }, 'cat6a': { color: '#c6a0f6', name: 'Cat6a' }, 'fiber': { color: '#f5a97f', name: 'Fiber' }, 'power': { color: '#ed8796', name: 'Power' } });
     const btnUndo = document.getElementById('btn-undo'), btnRedo = document.getElementById('btn-redo'), btnClear = document.getElementById('btn-clear');
     const btnExport = document.getElementById('btn-export'), btnExportPlan = document.getElementById('btn-export-plan');
+    const btnBomModal = document.getElementById('btn-bom-modal'), btnInfoModal = document.getElementById('btn-info-modal');
+    const btnToggleLabels = document.getElementById('btn-toggle-labels'), btnToggleWifi = document.getElementById('btn-toggle-wifi');
+    const pdfPageControls = document.getElementById('pdf-page-controls'), pdfPageLabel = document.getElementById('pdf-page-label');
+    const btnPdfPrev = document.getElementById('btn-pdf-prev'), btnPdfNext = document.getElementById('btn-pdf-next');
     const btnLayers = document.getElementById('btn-toggle-layers'), btnGrid = document.getElementById('btn-snap-grid');
     const measurements = document.getElementById('measurements'), canvasContainer = document.getElementById('canvas-container');
     const canvas = document.getElementById('canvas'), ctx = canvas.getContext('2d');
     const contextMenu = document.getElementById('context-menu');
 
-    const deviceColors = Object.assign(Object.create(null), { router: '#c6a0f6', switch: '#8bd5ca', patch: '#f5bde6', ap: '#eed49f', pc: '#8caaee', rack: '#7c7f93' });
-    const deviceShortnames = Object.assign(Object.create(null), { router: 'RT', switch: 'SW', patch: 'PP', ap: 'AP', pc: 'PC', rack: 'RACK' });
+    const deviceColors = Object.assign(Object.create(null), { router: '#c6a0f6', switch: '#8bd5ca', patch: '#f5bde6', ap: '#eed49f', pc: '#8caaee', rack: '#7c7f93', note: '#df8e1d' });
+    const deviceShortnames = Object.assign(Object.create(null), { router: 'RT', switch: 'SW', patch: 'PP', ap: 'AP', pc: 'PC', rack: 'RACK', note: 'NOTE' });
 
     const STORAGE_KEY = 'measurer_workspace';
     const STORAGE_IMG_KEY = 'measurer_workspace_img';
@@ -260,11 +304,14 @@ const i18n = {
     let wireways = [{ points: [] }];
     let activeCableIndex = 0, activeWirewayIndex = 0, pixelsPerMeter = null;
     let showLayers = true, snapToGrid = false;
+    let showCableLabels = true, showWifiCoverage = false;
+    let bomSlackPct = 10, bomDropMeters = 2;
+    let currentPdfBuffer = null, pdfNumPages = 0, pdfCurrentPage = 1;
     let gridOffsetX = 0, gridOffsetY = 0;
 
     let cameraX = 0, cameraY = 0, zoom = 1, isPanning = false, panStartX = 0, panStartY = 0;
     let isPanningGrid = false, gridPanStartX = 0, gridPanStartY = 0;
-    let isSpacePressed = false;
+    let isSpacePressed = false, isShiftPressed = false;
     let downClientX = 0, downClientY = 0;
     let draggedPoint = null, activePlaceDevice = null, activeContextMenuTarget = null, hasDragged = false;
     let dragOffsetX = 0, dragOffsetY = 0;
@@ -318,6 +365,7 @@ const i18n = {
         btnClear.disabled = !enabled;
         btnExport.disabled = !enabled;
         btnExportPlan.disabled = !enabled;
+        btnBomModal.disabled = !enabled;
         btnLayers.disabled = !enabled;
         btnGrid.disabled = !enabled;
     }
@@ -534,6 +582,23 @@ const i18n = {
         if (wireways.length === 0) wireways.push({ points: [] });
         activeWirewayIndex = wireways.length - 1;
 
+        if (Number.isFinite(Number(data.bomSlackPct))) {
+            bomSlackPct = Math.max(0, Math.min(100, Number(data.bomSlackPct)));
+        }
+        if (Number.isFinite(Number(data.bomDropMeters))) {
+            bomDropMeters = Math.max(0, Math.min(50, Number(data.bomDropMeters)));
+        }
+        if (typeof data.showCableLabels === 'boolean') {
+            showCableLabels = data.showCableLabels;
+            btnToggleLabels.classList.toggle('active', showCableLabels);
+            btnToggleLabels.setAttribute('aria-checked', showCableLabels ? 'true' : 'false');
+        }
+        if (typeof data.showWifiCoverage === 'boolean') {
+            showWifiCoverage = data.showWifiCoverage;
+            btnToggleWifi.classList.toggle('active', showWifiCoverage);
+            btnToggleWifi.setAttribute('aria-checked', showWifiCoverage ? 'true' : 'false');
+        }
+
         actionHistory = [];
         redoHistory = [];
         setWorkspaceEnabled(!!img.src);
@@ -548,6 +613,70 @@ const i18n = {
         }
         redraw();
     }
+
+    function updatePdfPageUI() {
+        const isMulti = !!(currentPdfBuffer && pdfNumPages > 1);
+        pdfPageControls.classList.toggle('hidden', !isMulti);
+        if (isMulti) {
+            pdfPageLabel.textContent = `${pdfCurrentPage} / ${pdfNumPages}`;
+            btnPdfPrev.disabled = pdfCurrentPage <= 1;
+            btnPdfNext.disabled = pdfCurrentPage >= pdfNumPages;
+        }
+    }
+
+    function renderPdfPage(pageNum, resetWorkspace) {
+        if (!currentPdfBuffer || !window.pdfjsLib) return;
+        pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_URL;
+        let pdfDoc = null;
+        const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(currentPdfBuffer.slice(0)), isEvalSupported: false });
+        loadingTask.promise
+            .then(pdf => {
+                pdfDoc = pdf;
+                pdfNumPages = pdf.numPages || 1;
+                pdfCurrentPage = Math.max(1, Math.min(pageNum, pdfNumPages));
+                updatePdfPageUI();
+                return pdf.getPage(pdfCurrentPage);
+            })
+            .then(page => {
+                const baseVp = page.getViewport({ scale: 1.0 });
+                const safeScale = Math.min(2.0, MAX_PDF_CANVAS_DIM / Math.max(1, baseVp.width), MAX_PDF_CANVAS_DIM / Math.max(1, baseVp.height));
+                const vp = page.getViewport({ scale: safeScale });
+                const tc = document.createElement('canvas'), tctx = tc.getContext('2d');
+                tc.width = Math.max(1, Math.round(vp.width));
+                tc.height = Math.max(1, Math.round(vp.height));
+                return page.render({ canvasContext: tctx, viewport: vp }).promise.then(() => {
+                    const dataUrl = tc.toDataURL('image/png');
+                    if (resetWorkspace) {
+                        loadImageData(dataUrl, true);
+                    } else {
+                        img.onerror = () => { alert(t('alertImgLoadErr')); };
+                        img.onload = () => {
+                            resizeCanvas();
+                            redraw();
+                            saveFloorplanImage();
+                            autoSave();
+                        };
+                        img.src = dataUrl;
+                    }
+                });
+            })
+            .catch(err => {
+                console.error('PDF render failed:', err);
+                alert(t('alertPdfErr'));
+            })
+            .finally(() => {
+                if (pdfDoc && typeof pdfDoc.cleanup === 'function') pdfDoc.cleanup();
+                if (loadingTask && typeof loadingTask.destroy === 'function') loadingTask.destroy();
+            });
+    }
+
+    btnPdfPrev.addEventListener('click', () => {
+        if (currentPdfBuffer && pdfCurrentPage > 1) renderPdfPage(pdfCurrentPage - 1, false);
+    });
+
+    btnPdfNext.addEventListener('click', () => {
+        if (currentPdfBuffer && pdfCurrentPage < pdfNumPages) renderPdfPage(pdfCurrentPage + 1, false);
+    });
 
     function handleFileLoad(file) {
         if (!file) return;
@@ -569,6 +698,7 @@ const i18n = {
                             alert(t('alertInvalidImg'));
                             return;
                         }
+                        currentPdfBuffer = null; pdfNumPages = 0; pdfCurrentPage = 1; updatePdfPageUI();
                         img.onerror = () => { alert(t('alertImgLoadErr')); };
                         img.onload = () => { resizeCanvas(); restoreState(data, true); saveFloorplanImage(); autoSave(); };
                         img.src = data.imgSrc;
@@ -587,36 +717,13 @@ const i18n = {
                 alert(t(window.location.protocol === 'file:' ? 'alertPdfFileProto' : 'alertPdfErr'));
                 return;
             }
-            pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_URL;
             reader.onload = event => {
-                let pdfDoc = null;
-                const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(event.target.result), isEvalSupported: false });
-                loadingTask.promise
-                    .then(pdf => {
-                        pdfDoc = pdf;
-                        return pdf.getPage(1);
-                    })
-                    .then(page => {
-                        const baseVp = page.getViewport({ scale: 1.0 });
-                        const safeScale = Math.min(2.0, MAX_PDF_CANVAS_DIM / Math.max(1, baseVp.width), MAX_PDF_CANVAS_DIM / Math.max(1, baseVp.height));
-                        const vp = page.getViewport({ scale: safeScale });
-                        const tc = document.createElement('canvas'), tctx = tc.getContext('2d');
-                        tc.width = Math.max(1, Math.round(vp.width));
-                        tc.height = Math.max(1, Math.round(vp.height));
-                        return page.render({ canvasContext: tctx, viewport: vp }).promise.then(() => loadImageData(tc.toDataURL('image/png')));
-                    })
-                    .catch(err => {
-                        console.error('PDF render failed:', err);
-                        alert(t('alertPdfErr'));
-                    })
-                    .finally(() => {
-                        if (pdfDoc && typeof pdfDoc.cleanup === 'function') pdfDoc.cleanup();
-                        if (loadingTask && typeof loadingTask.destroy === 'function') loadingTask.destroy();
-                    });
+                currentPdfBuffer = event.target.result.slice(0);
+                renderPdfPage(1, true);
             };
             reader.readAsArrayBuffer(file);
         } else if (ALLOWED_IMAGE_MIMES.has(file.type) || (!file.type && ALLOWED_IMAGE_EXTS.test(nameLower))) {
-            reader.onload = ev => loadImageData(ev.target.result);
+            reader.onload = ev => loadImageData(ev.target.result, false);
             reader.readAsDataURL(file);
         } else {
             alert(t('alertUnsupportedFile'));
@@ -641,10 +748,16 @@ const i18n = {
         if (file) handleFileLoad(file);
     });
 
-    function loadImageData(src) {
+    function loadImageData(src, fromPdf = false) {
         if (!isSafeRasterDataUrl(src)) {
             alert(t('alertInvalidImg'));
             return;
+        }
+        if (!fromPdf) {
+            currentPdfBuffer = null;
+            pdfNumPages = 0;
+            pdfCurrentPage = 1;
+            updatePdfPageUI();
         }
         img.onerror = () => { alert(t('alertImgLoadErr')); };
         img.onload = () => {
@@ -866,6 +979,15 @@ const i18n = {
             if (d.type === 'rack') continue;
             
             const pos = getDeviceDrawPos(i);
+            if (d.type === 'note') {
+                const label = d.name || 'Label';
+                const halfW = Math.max(26, (label.length * 6.5 + 14) / 2) / zoom;
+                const halfH = 12 / zoom;
+                if (wPos.x >= pos.x - halfW && wPos.x <= pos.x + halfW && wPos.y >= pos.y - halfH && wPos.y <= pos.y + halfH) {
+                    return { array: devices, index: i, type: 'device' };
+                }
+                continue;
+            }
             const stackedRack = findStackedRack(d);
             if (stackedRack) {
                 const rw = stackedRack.width || 50;
@@ -981,25 +1103,88 @@ const i18n = {
         if (!btnUndo.disabled) btnUndo.dispatchEvent(new MouseEvent('click'));
     });
 
+    function duplicateSelectedDevices() {
+        if (selectedDeviceIds.size === 0) return;
+        pushUndoSnapshot();
+        const offset = 24 / zoom;
+        const newIds = [];
+        selectedDeviceIds.forEach(id => {
+            const orig = devices.find(d => d.id === id);
+            if (!orig) return;
+            const copy = cloneData(orig);
+            copy.id = genId();
+            copy.x += offset;
+            copy.y += offset;
+            if (copy.ports && typeof copy.ports === 'object') {
+                Object.keys(copy.ports).forEach(k => {
+                    if (copy.ports[k]) delete copy.ports[k].conn;
+                });
+            }
+            devices.push(copy);
+            newIds.push(copy.id);
+        });
+        selectedDeviceIds.clear();
+        newIds.forEach(id => selectedDeviceIds.add(id));
+        redraw();
+        autoSave();
+    }
+
     // --- KEYBOARD SHORTCUTS ---
     window.addEventListener('keydown', e => {
+        if (e.key === 'Shift' && !isShiftPressed) {
+            isShiftPressed = true;
+            if (mode === 'measure' || mode === 'wireway' || (mode === 'connect' && connectState.devA)) {
+                scheduleRedraw();
+            }
+        }
+
         const tag = e.target.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) {
-            if (e.key === 'Escape' && document.getElementById('switch-modal-overlay').classList.contains('open')) {
-                e.preventDefault();
-                closeSwModal();
+            if (e.key === 'Escape') {
+                if (document.getElementById('switch-modal-overlay').classList.contains('open')) {
+                    e.preventDefault(); closeSwModal();
+                } else if (document.getElementById('bom-modal-overlay').classList.contains('open')) {
+                    e.preventDefault(); closeBomModal();
+                } else if (document.getElementById('info-modal-overlay').classList.contains('open')) {
+                    e.preventDefault(); closeInfoModal();
+                }
             }
             return;
         }
 
         // Space: Pan camera while held
         if (e.code === 'Space' && !e.ctrlKey && !e.metaKey && !e.altKey) {
-            if (document.getElementById('switch-modal-overlay').classList.contains('open')) return;
+            if (document.querySelector('.modal-overlay.open, #switch-modal-overlay.open')) return;
             e.preventDefault();
             if (!isSpacePressed) {
                 isSpacePressed = true;
                 canvasContainer.classList.add('space-pan');
             }
+            return;
+        }
+
+        // Ctrl + D: Duplicate selected devices
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+            if (mode === 'select' && selectedDeviceIds.size > 0) {
+                e.preventDefault();
+                duplicateSelectedDevices();
+            }
+            return;
+        }
+
+        // Arrow keys: Nudge selected devices
+        if (mode === 'select' && selectedDeviceIds.size > 0 && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+            e.preventDefault();
+            pushUndoSnapshot();
+            const step = (e.shiftKey ? 10 : 2) / zoom;
+            const dx = e.key === 'ArrowLeft' ? -step : (e.key === 'ArrowRight' ? step : 0);
+            const dy = e.key === 'ArrowUp' ? -step : (e.key === 'ArrowDown' ? step : 0);
+            selectedDeviceIds.forEach(id => {
+                const d = devices.find(x => x.id === id);
+                if (d) { d.x += dx; d.y += dy; }
+            });
+            redraw();
+            scheduleAutoSave();
             return;
         }
 
@@ -1058,6 +1243,14 @@ const i18n = {
                 closeSwModal();
                 return;
             }
+            if (document.getElementById('bom-modal-overlay').classList.contains('open')) {
+                closeBomModal();
+                return;
+            }
+            if (document.getElementById('info-modal-overlay').classList.contains('open')) {
+                closeInfoModal();
+                return;
+            }
             if (mode === 'connect' && connectState.devA) {
                 connectState = { devA: null, portA: null, points: [] };
                 hidePortPopup();
@@ -1099,6 +1292,12 @@ const i18n = {
             isSpacePressed = false;
             canvasContainer.classList.remove('space-pan');
         }
+        if (e.key === 'Shift' && isShiftPressed) {
+            isShiftPressed = false;
+            if (mode === 'measure' || mode === 'wireway' || (mode === 'connect' && connectState.devA)) {
+                scheduleRedraw();
+            }
+        }
     });
 
     window.addEventListener('blur', () => {
@@ -1106,6 +1305,7 @@ const i18n = {
             isSpacePressed = false;
             canvasContainer.classList.remove('space-pan');
         }
+        isShiftPressed = false;
     });
 
     // --- SWITCH PANEL LOGIC ---
@@ -1118,24 +1318,30 @@ const i18n = {
             .filter(el => el.offsetParent !== null);
     }
 
-    document.getElementById('switch-modal').addEventListener('keydown', e => {
-        if (e.key !== 'Tab') return;
-        const focusables = getModalFocusable(document.getElementById('switch-modal'));
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey) {
-            if (document.activeElement === first || !document.getElementById('switch-modal').contains(document.activeElement)) {
-                e.preventDefault();
-                last.focus();
+    function setupModalFocusTrap(modalEl) {
+        modalEl.addEventListener('keydown', e => {
+            if (e.key !== 'Tab') return;
+            const focusables = getModalFocusable(modalEl);
+            if (focusables.length === 0) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey) {
+                if (document.activeElement === first || !modalEl.contains(document.activeElement)) {
+                    e.preventDefault();
+                    last.focus();
+                }
+            } else {
+                if (document.activeElement === last || !modalEl.contains(document.activeElement)) {
+                    e.preventDefault();
+                    first.focus();
+                }
             }
-        } else {
-            if (document.activeElement === last || !document.getElementById('switch-modal').contains(document.activeElement)) {
-                e.preventDefault();
-                first.focus();
-            }
-        }
-    });
+        });
+    }
+
+    setupModalFocusTrap(document.getElementById('switch-modal'));
+    setupModalFocusTrap(document.getElementById('bom-modal'));
+    setupModalFocusTrap(document.getElementById('info-modal'));
 
     function getDefaultPortCount(type) {
         if (type === 'switch' || type === 'patch' || type === 'patchpanel') return 24;
@@ -1151,6 +1357,10 @@ const i18n = {
     }
 
     function openSwitchModal(device) {
+        if (device.type === 'note') {
+            renameDevice(device);
+            return;
+        }
         lastFocusedBeforeModal = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         modalOpenSnapshot = captureStateSnapshot();
         modalDirty = false;
@@ -1172,6 +1382,14 @@ const i18n = {
             modalIconEl.replaceWith(cloned);
         }
         
+        const wifiContainer = document.getElementById('sw-wifi-radius-container');
+        if (device.type === 'ap') {
+            wifiContainer.classList.remove('hidden');
+            document.getElementById('sw-f-wifi-radius').value = device.wifiRadius || 12;
+        } else {
+            wifiContainer.classList.add('hidden');
+        }
+
         if (device.type === 'rack') {
             document.getElementById('sw-modal-title').textContent = device.name || titleType;
             document.getElementById('sw-f-port-count').parentElement.style.display = 'none';
@@ -1293,6 +1511,18 @@ const i18n = {
         if (swSelectedPort > count) showSwEditor(null);
     });
 
+    document.getElementById('sw-f-wifi-radius').addEventListener('change', e => {
+        if (!switchModalDevice || switchModalDevice.type !== 'ap') return;
+        const val = Math.max(1, Math.min(100, parseFloat(e.target.value) || 12));
+        e.target.value = val;
+        if (switchModalDevice.wifiRadius !== val) {
+            modalDirty = true;
+            switchModalDevice.wifiRadius = val;
+            scheduleRedraw();
+            scheduleAutoSave();
+        }
+    });
+
     const handleDeviceNameChange = e => {
         if (!switchModalDevice) return;
         const val = e.target.value.trim();
@@ -1336,6 +1566,19 @@ const i18n = {
         }
     });
 
+    function applyOrthoSnap(origin, target) {
+        if (!origin) return target;
+        const dx = target.x - origin.x;
+        const dy = target.y - origin.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 1e-6) return target;
+        const angle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+        return {
+            x: origin.x + Math.cos(angle) * dist,
+            y: origin.y + Math.sin(angle) * dist
+        };
+    }
+
     // --- EGÉR ÉS ÉRINTŐ ESEMÉNYEK ---
     function handleStart(e, isTouch) {
         if (!img.src || contextMenu.style.display === 'flex') return;
@@ -1364,7 +1607,11 @@ const i18n = {
                 showPortPopup(hov.index, wPos.x, wPos.y);
             } else if (connectState.devA) {
                 connectState.points = connectState.points || [];
-                connectState.points.push(applyGridSnap(wPos));
+                const origin = connectState.points.length > 0
+                    ? connectState.points[connectState.points.length - 1]
+                    : getDeviceDrawPosById(connectState.devA);
+                let pt = e.shiftKey ? applyOrthoSnap(origin, wPos) : wPos;
+                connectState.points.push(applyGridSnap(pt));
                 redraw();
             } else {
                 hidePortPopup();
@@ -1411,9 +1658,15 @@ const i18n = {
         }
 
         if (activePlaceDevice && btn === 0) {
+            let labelName = null;
+            if (activePlaceDevice === 'note') {
+                const entered = prompt(t('promptNote'), 'Label');
+                if (entered === null) return;
+                labelName = entered.trim() || 'Label';
+            }
             pushUndoSnapshot();
             let p = applyGridSnap(wPos);
-            devices.push({ id: genId(), type: activePlaceDevice, x: p.x, y: p.y, name: null });
+            devices.push({ id: genId(), type: activePlaceDevice, x: p.x, y: p.y, name: labelName });
             redraw();
             autoSave();
             return;
@@ -1563,7 +1816,8 @@ const i18n = {
 
         if (mode === 'measure' && btn === 0) {
             const pts = cables[activeCableIndex].points;
-            const p = applyGridSnap(wPos);
+            let raw = (e.shiftKey && pts.length > 0) ? applyOrthoSnap(pts[pts.length - 1], wPos) : wPos;
+            const p = applyGridSnap(raw);
             if (pts.length > 0 && Math.hypot(pts[pts.length - 1].x - p.x, pts[pts.length - 1].y - p.y) < 2 / zoom) {
                 return;
             }
@@ -1577,7 +1831,8 @@ const i18n = {
 
         if (mode === 'wireway' && btn === 0) {
             const pts = wireways[activeWirewayIndex].points;
-            const p = applyGridSnap(wPos);
+            let raw = (e.shiftKey && pts.length > 0) ? applyOrthoSnap(pts[pts.length - 1], wPos) : wPos;
+            const p = applyGridSnap(raw);
             if (pts.length > 0 && Math.hypot(pts[pts.length - 1].x - p.x, pts[pts.length - 1].y - p.y) < 2 / zoom) {
                 return;
             }
@@ -1747,6 +2002,11 @@ const i18n = {
                 canvasContainer.style.cursor = rackHit ? getResizeCursor(rackHit.edges) : '';
             }
         } else if (mode === 'connect' && connectState.devA) {
+            isShiftPressed = !!e.shiftKey;
+            scheduleRedraw();
+        } else if ((mode === 'measure' && cables[activeCableIndex] && cables[activeCableIndex].points.length > 0) ||
+                   (mode === 'wireway' && wireways[activeWirewayIndex] && wireways[activeWirewayIndex].points.length > 0)) {
+            isShiftPressed = !!e.shiftKey;
             scheduleRedraw();
         }
     }
@@ -1908,7 +2168,11 @@ const i18n = {
             autoSaveTimer = null;
         }
         if (!autoSaveEnabled || !img.src) return;
-        const data = { scalePoints, cables, devices, wireways, pixelsPerMeter, zoom, cameraX, cameraY, gridOffsetX, gridOffsetY };
+        const data = {
+            scalePoints, cables, devices, wireways, pixelsPerMeter,
+            zoom, cameraX, cameraY, gridOffsetX, gridOffsetY,
+            bomSlackPct, bomDropMeters, showCableLabels, showWifiCoverage
+        };
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
         } catch (err) {
@@ -2086,7 +2350,11 @@ const i18n = {
     btnExportPlan.addEventListener('click', () => {
         closeFileDropdown();
         if (!img.src) return;
-        const data = { scalePoints, cables, devices, wireways, pixelsPerMeter, zoom, cameraX, cameraY, gridOffsetX, gridOffsetY };
+        const data = {
+            scalePoints, cables, devices, wireways, pixelsPerMeter,
+            zoom, cameraX, cameraY, gridOffsetX, gridOffsetY,
+            bomSlackPct, bomDropMeters, showCableLabels, showWifiCoverage
+        };
         data.imgSrc = img.src;
         const jsonStr = JSON.stringify(data);
         const blob = new Blob([jsonStr], { type: "application/json" });
@@ -2154,6 +2422,10 @@ const i18n = {
         gridOffsetX = 0;
         gridOffsetY = 0;
         pendingPlanData = null;
+        currentPdfBuffer = null;
+        pdfNumPages = 0;
+        pdfCurrentPage = 1;
+        updatePdfPageUI();
         setWorkspaceEnabled(false);
         setMode('none');
         updateUndoButton();
@@ -2175,6 +2447,286 @@ const i18n = {
             autoSave();
         }
     });
+
+    btnToggleLabels.addEventListener('click', () => {
+        showCableLabels = !showCableLabels;
+        btnToggleLabels.classList.toggle('active', showCableLabels);
+        btnToggleLabels.setAttribute('aria-checked', showCableLabels ? 'true' : 'false');
+        redraw();
+        autoSave();
+    });
+
+    btnToggleWifi.addEventListener('click', () => {
+        showWifiCoverage = !showWifiCoverage;
+        btnToggleWifi.classList.toggle('active', showWifiCoverage);
+        btnToggleWifi.setAttribute('aria-checked', showWifiCoverage ? 'true' : 'false');
+        redraw();
+        autoSave();
+    });
+
+    // --- BOM & CSV EXPORT + INFO MODAL ---
+    const bomOverlay = document.getElementById('bom-modal-overlay');
+    const bomSlackInput = document.getElementById('bom-slack-pct');
+    const bomDropInput = document.getElementById('bom-drop-m');
+    const bomContent = document.getElementById('bom-content');
+    const bomUncalibratedNote = document.getElementById('bom-uncalibrated-note');
+    const infoOverlay = document.getElementById('info-modal-overlay');
+    let lastFocusedBeforeBom = null;
+    let lastFocusedBeforeInfo = null;
+
+    function escapeCsvCell(val) {
+        let s = String(val ?? '');
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+        return s;
+    }
+
+    function downloadCsv(filename, rows) {
+        const csv = '\uFEFF' + rows.map(r => r.map(escapeCsvCell).join(',')).join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function computeBomData() {
+        const layout = computeDeviceLayout();
+        const cableStats = Object.create(null);
+        const slackMult = 1 + (bomSlackPct / 100);
+        const dropPerRun = 2 * bomDropMeters;
+
+        cables.forEach(c => {
+            let pts = c.points;
+            if ('fromDev' in c) {
+                const p1 = layout.drawPosById.get(c.fromDev);
+                const p2 = layout.drawPosById.get(c.toDev);
+                if (!p1 || !p2) return;
+                pts = [p1, ...c.points, p2];
+            }
+            if (!pts || pts.length < 2) return;
+            const cType = c.type || 'default';
+            if (!Object.hasOwn(cableStats, cType)) {
+                cableStats[cType] = { runs: 0, netM: 0, totalM: 0 };
+            }
+            cableStats[cType].runs++;
+            if (pixelsPerMeter) {
+                let len = 0;
+                for (let i = 1; i < pts.length; i++) {
+                    len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y) / pixelsPerMeter;
+                }
+                cableStats[cType].netM += len;
+                cableStats[cType].totalM += (len + dropPerRun) * slackMult;
+            }
+        });
+
+        const devStats = Object.create(null);
+        const portRows = [];
+        devices.forEach(d => {
+            if (d.type === 'note') return;
+            if (!Object.hasOwn(devStats, d.type)) devStats[d.type] = { count: 0, names: [] };
+            devStats[d.type].count++;
+            devStats[d.type].names.push(d.name || deviceShortnames[d.type] || d.type.toUpperCase());
+
+            if (d.ports && typeof d.ports === 'object') {
+                const devLabel = d.name || getDeviceTitle(d.type);
+                Object.keys(d.ports)
+                    .map(Number)
+                    .filter(Number.isFinite)
+                    .sort((a, b) => a - b)
+                    .forEach(pNum => {
+                        const cfg = d.ports[pNum];
+                        if (!cfg) return;
+                        portRows.push({
+                            device: devLabel,
+                            port: pNum,
+                            label: cfg.label || '',
+                            vlan: cfg.vlan || '',
+                            mode: cfg.mode || 'access',
+                            conn: cfg.conn || '',
+                            notes: cfg.notes || ''
+                        });
+                    });
+            }
+        });
+
+        return { cableStats, devStats, portRows };
+    }
+
+    function buildDomTable(headers, rows, totalRow) {
+        const table = document.createElement('table');
+        table.className = 'bom-table';
+        const thead = document.createElement('thead');
+        const trH = document.createElement('tr');
+        headers.forEach(h => {
+            const th = document.createElement('th');
+            th.textContent = h;
+            trH.appendChild(th);
+        });
+        thead.appendChild(trH);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        rows.forEach(r => {
+            const tr = document.createElement('tr');
+            r.forEach(cell => {
+                const td = document.createElement('td');
+                td.textContent = cell;
+                tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+        });
+        if (totalRow) {
+            const trT = document.createElement('tr');
+            trT.className = 'bom-total-row';
+            totalRow.forEach(cell => {
+                const td = document.createElement('td');
+                td.textContent = cell;
+                trT.appendChild(td);
+            });
+            tbody.appendChild(trT);
+        }
+        table.appendChild(tbody);
+        return table;
+    }
+
+    function renderBomModal() {
+        bomSlackInput.value = bomSlackPct;
+        bomDropInput.value = bomDropMeters;
+        bomUncalibratedNote.classList.toggle('hidden', !!pixelsPerMeter);
+        bomContent.replaceChildren();
+
+        const { cableStats, devStats, portRows } = computeBomData();
+
+        // 1. Cables section
+        const h1 = document.createElement('h4');
+        h1.className = 'bom-section-title';
+        h1.textContent = t('bomSecCables');
+        bomContent.appendChild(h1);
+        const cKeys = Object.keys(cableStats);
+        if (cKeys.length === 0) {
+            const p = document.createElement('p');
+            p.className = 'bom-empty';
+            p.textContent = t('bomEmpty');
+            bomContent.appendChild(p);
+        } else {
+            let sumRuns = 0, sumNet = 0, sumTot = 0;
+            const cRows = cKeys.map(k => {
+                const st = cableStats[k];
+                sumRuns += st.runs; sumNet += st.netM; sumTot += st.totalM;
+                const name = Object.hasOwn(CABLE_TYPES, k) ? CABLE_TYPES[k].name : k;
+                return [name, String(st.runs), pixelsPerMeter ? st.netM.toFixed(2) : '-', pixelsPerMeter ? st.totalM.toFixed(2) : '-'];
+            });
+            const totRow = [t('bomGrandTotal'), String(sumRuns), pixelsPerMeter ? sumNet.toFixed(2) : '-', pixelsPerMeter ? sumTot.toFixed(2) : '-'];
+            bomContent.appendChild(buildDomTable([t('bomColType'), t('bomColRuns'), t('bomColNet'), t('bomColTotal')], cRows, totRow));
+        }
+
+        // 2. Devices section
+        const h2 = document.createElement('h4');
+        h2.className = 'bom-section-title';
+        h2.textContent = t('bomSecDevices');
+        bomContent.appendChild(h2);
+        const dKeys = Object.keys(devStats);
+        if (dKeys.length === 0) {
+            const p = document.createElement('p');
+            p.className = 'bom-empty';
+            p.textContent = t('bomEmpty');
+            bomContent.appendChild(p);
+        } else {
+            let sumDev = 0;
+            const dRows = dKeys.map(k => {
+                sumDev += devStats[k].count;
+                return [getDeviceTitle(k), String(devStats[k].count), devStats[k].names.join(', ')];
+            });
+            bomContent.appendChild(buildDomTable([t('bomColType'), t('bomColCount'), t('bomColNames')], dRows, [t('bomGrandTotal'), String(sumDev), '']));
+        }
+
+        // 3. Port schedule section
+        const h3 = document.createElement('h4');
+        h3.className = 'bom-section-title';
+        h3.textContent = t('bomSecPorts');
+        bomContent.appendChild(h3);
+        if (portRows.length === 0) {
+            const p = document.createElement('p');
+            p.className = 'bom-empty';
+            p.textContent = t('bomEmpty');
+            bomContent.appendChild(p);
+        } else {
+            const pRows = portRows.map(r => [r.device, String(r.port), r.label, String(r.vlan), r.mode, r.conn, r.notes]);
+            bomContent.appendChild(buildDomTable([t('bomColDevice'), t('bomColPort'), t('bomColLabel'), t('bomColVlan'), t('bomColMode'), t('bomColConn'), t('bomColNotes')], pRows, null));
+        }
+    }
+
+    function openBomModal() {
+        closeFileDropdown();
+        lastFocusedBeforeBom = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        renderBomModal();
+        bomOverlay.classList.add('open');
+        bomSlackInput.focus();
+    }
+
+    function closeBomModal() {
+        bomOverlay.classList.remove('open');
+        if (lastFocusedBeforeBom && typeof lastFocusedBeforeBom.focus === 'function') lastFocusedBeforeBom.focus();
+        lastFocusedBeforeBom = null;
+    }
+
+    function openInfoModal() {
+        closeFileDropdown();
+        lastFocusedBeforeInfo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        infoOverlay.classList.add('open');
+        document.getElementById('info-btn-close').focus();
+    }
+
+    function closeInfoModal() {
+        infoOverlay.classList.remove('open');
+        if (lastFocusedBeforeInfo && typeof lastFocusedBeforeInfo.focus === 'function') lastFocusedBeforeInfo.focus();
+        lastFocusedBeforeInfo = null;
+    }
+
+    btnBomModal.addEventListener('click', openBomModal);
+    document.getElementById('bom-modal-close').addEventListener('click', closeBomModal);
+    document.getElementById('bom-btn-close').addEventListener('click', closeBomModal);
+    bomOverlay.addEventListener('click', e => { if (e.target === bomOverlay) closeBomModal(); });
+
+    const onBomParamsChange = () => {
+        bomSlackPct = Math.max(0, Math.min(100, parseFloat(bomSlackInput.value) || 0));
+        bomDropMeters = Math.max(0, Math.min(50, parseFloat(bomDropInput.value) || 0));
+        renderBomModal();
+        scheduleAutoSave();
+    };
+    bomSlackInput.addEventListener('input', onBomParamsChange);
+    bomDropInput.addEventListener('input', onBomParamsChange);
+
+    document.getElementById('btn-export-bom-csv').addEventListener('click', () => {
+        const { cableStats, devStats } = computeBomData();
+        const rows = [
+            ['Section', 'Type', 'Count / Runs', 'Net (m)', `Total (+${bomDropMeters}m/end, +${bomSlackPct}% slack)`, 'Details']
+        ];
+        Object.keys(cableStats).forEach(k => {
+            const st = cableStats[k];
+            const name = Object.hasOwn(CABLE_TYPES, k) ? CABLE_TYPES[k].name : k;
+            rows.push(['Cable', name, st.runs, pixelsPerMeter ? st.netM.toFixed(2) : '', pixelsPerMeter ? st.totalM.toFixed(2) : '', '']);
+        });
+        Object.keys(devStats).forEach(k => {
+            rows.push(['Device', getDeviceTitle(k), devStats[k].count, '', '', devStats[k].names.join('; ')]);
+        });
+        downloadCsv('network_bom.csv', rows);
+    });
+
+    document.getElementById('btn-export-ports-csv').addEventListener('click', () => {
+        const { portRows } = computeBomData();
+        const rows = [['Device', 'Port', 'Label', 'VLAN', 'Mode', 'Connected To', 'Notes']];
+        portRows.forEach(r => rows.push([r.device, r.port, r.label, r.vlan, r.mode, r.conn, r.notes]));
+        downloadCsv('port_schedule.csv', rows);
+    });
+
+    btnInfoModal.addEventListener('click', openInfoModal);
+    document.getElementById('info-modal-close').addEventListener('click', closeInfoModal);
+    document.getElementById('info-btn-close').addEventListener('click', closeInfoModal);
+    infoOverlay.addEventListener('click', e => { if (e.target === infoOverlay) closeInfoModal(); });
 
     btnLayers.addEventListener('click', () => {
         showLayers = !showLayers;
@@ -2213,6 +2765,49 @@ const i18n = {
         redraw();
         autoSave();
     });
+
+    function getPolylineMidpoint(pts) {
+        if (!pts || pts.length < 2) return null;
+        let total = 0;
+        const segs = [];
+        for (let i = 1; i < pts.length; i++) {
+            const len = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+            segs.push(len);
+            total += len;
+        }
+        if (total <= 0) return pts[0];
+        let half = total / 2;
+        for (let i = 0; i < segs.length; i++) {
+            if (half <= segs[i]) {
+                const t = segs[i] > 0 ? half / segs[i] : 0;
+                return {
+                    x: pts[i].x + (pts[i + 1].x - pts[i].x) * t,
+                    y: pts[i].y + (pts[i + 1].y - pts[i].y) * t
+                };
+            }
+            half -= segs[i];
+        }
+        return pts[pts.length - 1];
+    }
+
+    function drawLengthBadge(x, y, text, borderColor) {
+        ctx.save();
+        ctx.font = `bold ${10 / zoom}px 'Segoe UI', sans-serif`;
+        const padX = 5 / zoom, h = 15 / zoom;
+        const w = ctx.measureText(text).width + padX * 2;
+        ctx.fillStyle = theme === 'light' ? 'rgba(239, 241, 245, 0.92)' : 'rgba(30, 32, 48, 0.92)';
+        ctx.strokeStyle = borderColor || (theme === 'light' ? '#bcc0cc' : '#494d64');
+        ctx.lineWidth = 1.2 / zoom;
+        ctx.beginPath();
+        ctx.roundRect(x - w / 2, y - h / 2, w, h, 4 / zoom);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = theme === 'light' ? '#4c4f69' : '#cad3f5';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y + 0.5 / zoom);
+        ctx.restore();
+    }
 
     // --- RAJZOLÓ MOTOR ---
     function redraw() {
@@ -2272,6 +2867,33 @@ const i18n = {
         const typeLengths = pixelsPerMeter ? Object.create(null) : null;
 
         if (showLayers) {
+            // AP Wi-Fi lefedettségi zónák (ha be van kapcsolva és kalibrált)
+            if (showWifiCoverage && pixelsPerMeter) {
+                devices.forEach((d, i) => {
+                    if (d.type !== 'ap') return;
+                    const pos = layout.drawPosByIndex[i];
+                    const rMeters = d.wifiRadius || 12;
+                    const rPx = rMeters * pixelsPerMeter;
+                    ctx.save();
+                    const grad = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, rPx);
+                    grad.addColorStop(0, 'rgba(238, 212, 159, 0.28)');
+                    grad.addColorStop(0.7, 'rgba(238, 212, 159, 0.12)');
+                    grad.addColorStop(1, 'rgba(238, 212, 159, 0.02)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(pos.x, pos.y, rPx, 0, 2 * Math.PI);
+                    ctx.fill();
+
+                    ctx.strokeStyle = theme === 'light' ? 'rgba(223, 142, 29, 0.65)' : 'rgba(238, 212, 159, 0.55)';
+                    ctx.lineWidth = 1.5 / zoom;
+                    ctx.setLineDash([6 / zoom, 4 / zoom]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.restore();
+                    drawLengthBadge(pos.x, pos.y - rPx, `Wi-Fi ${rMeters} m`, '#df8e1d');
+                });
+            }
+
             // Rajzoljuk le a nyomvonalakat (wireways) legelőször, hogy a kábelek és eszközök rákerüljenek
             wireways.forEach((wirewayObj, wIndex) => {
                 let points = wirewayObj.points;
@@ -2314,6 +2936,7 @@ const i18n = {
             });
 
             // Kábelek rajzolása + hossz-számítás egyetlen menetben
+            const cableLabelsToDraw = [];
             cables.forEach((cableObj, cIndex) => {
                 const isSmart = ('fromDev' in cableObj);
                 let cable = cableObj.points;
@@ -2325,11 +2948,13 @@ const i18n = {
                 }
                 if (cable.length === 0) return;
 
+                let cableLenMeters = 0;
                 if (pixelsPerMeter) {
                     const cType = cableObj.type || 'default';
                     if (!Object.hasOwn(typeLengths, cType)) typeLengths[cType] = 0;
                     for (let i = 1; i < cable.length; i++) {
                         const seg = Math.hypot(cable[i].x - cable[i - 1].x, cable[i].y - cable[i - 1].y) / pixelsPerMeter;
+                        cableLenMeters += seg;
                         totalMeters += seg;
                         typeLengths[cType] += seg;
                         if (cIndex === activeCableIndex) activeLen += seg;
@@ -2340,6 +2965,11 @@ const i18n = {
                 ctx.strokeStyle = typeColor; ctx.lineWidth = (cIndex === activeCableIndex ? 5 : 3) / zoom; ctx.fillStyle = 'white';
                 ctx.beginPath(); ctx.moveTo(cable[0].x, cable[0].y);
                 for (let i = 1; i < cable.length; i++) ctx.lineTo(cable[i].x, cable[i].y); ctx.stroke();
+
+                if (showCableLabels && pixelsPerMeter && cableLenMeters > 0) {
+                    const mid = getPolylineMidpoint(cable);
+                    if (mid) cableLabelsToDraw.push({ x: mid.x, y: mid.y, text: `${cableLenMeters.toFixed(1)} m`, color: typeColor });
+                }
                 
                 if (!isSmart) {
                     cable.forEach((p, i) => { ctx.globalAlpha = draggedPoint && hasDragged && draggedPoint.type === 'cable' && draggedPoint.cableIndex === cIndex && draggedPoint.index === i && !isExport ? 0.4 : 1.0; ctx.beginPath(); ctx.arc(p.x, p.y, (cIndex === activeCableIndex ? 6 : 4) / zoom, 0, 2*Math.PI); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1.0; });
@@ -2348,32 +2978,73 @@ const i18n = {
                 }
             });
 
-            // Connect mode preview path
-            if (mode === 'connect' && connectState.devA && lastMouseWorldPos) {
-                const devAPos = layout.drawPosById.get(connectState.devA);
-                if (devAPos) {
-                    ctx.strokeStyle = '#a6da95';
-                    ctx.lineWidth = 4 / zoom;
-                    ctx.lineCap = 'round';
-                    ctx.lineJoin = 'round';
-                    ctx.setLineDash([4, 4]);
+            cableLabelsToDraw.forEach(lbl => drawLengthBadge(lbl.x, lbl.y, lbl.text, lbl.color));
+
+            // Live rubber-band preview (Measure / Wire-way / Connect) with Shift Ortho snap
+            if (!isExport && lastMouseWorldPos) {
+                if (mode === 'measure' && cables[activeCableIndex] && cables[activeCableIndex].points.length > 0) {
+                    const pts = cables[activeCableIndex].points;
+                    const origin = pts[pts.length - 1];
+                    const target = applyGridSnap(isShiftPressed ? applyOrthoSnap(origin, lastMouseWorldPos) : lastMouseWorldPos);
+                    const cType = cables[activeCableIndex].type || 'cat6';
+                    const previewColor = Object.hasOwn(CABLE_TYPES, cType) ? CABLE_TYPES[cType].color : '#a6da95';
+                    ctx.save();
+                    ctx.strokeStyle = previewColor;
+                    ctx.lineWidth = 3 / zoom;
+                    ctx.setLineDash([5 / zoom, 5 / zoom]);
                     ctx.beginPath();
-                    ctx.moveTo(devAPos.x, devAPos.y);
-                    const pts = connectState.points || [];
-                    pts.forEach(p => ctx.lineTo(p.x, p.y));
-                    ctx.lineTo(lastMouseWorldPos.x, lastMouseWorldPos.y);
+                    ctx.moveTo(origin.x, origin.y);
+                    ctx.lineTo(target.x, target.y);
                     ctx.stroke();
                     ctx.setLineDash([]);
-                    
-                    pts.forEach(p => {
+                    ctx.restore();
+                    if (pixelsPerMeter) {
+                        const segM = Math.hypot(target.x - origin.x, target.y - origin.y) / pixelsPerMeter;
+                        if (segM > 0.05) drawLengthBadge((origin.x + target.x) / 2, (origin.y + target.y) / 2, `${segM.toFixed(1)} m`, previewColor);
+                    }
+                } else if (mode === 'wireway' && wireways[activeWirewayIndex] && wireways[activeWirewayIndex].points.length > 0) {
+                    const pts = wireways[activeWirewayIndex].points;
+                    const origin = pts[pts.length - 1];
+                    const target = applyGridSnap(isShiftPressed ? applyOrthoSnap(origin, lastMouseWorldPos) : lastMouseWorldPos);
+                    ctx.save();
+                    ctx.strokeStyle = '#7c7f93';
+                    ctx.lineWidth = 6 / zoom;
+                    ctx.globalAlpha = 0.55;
+                    ctx.setLineDash([6 / zoom, 6 / zoom]);
+                    ctx.beginPath();
+                    ctx.moveTo(origin.x, origin.y);
+                    ctx.lineTo(target.x, target.y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.restore();
+                } else if (mode === 'connect' && connectState.devA) {
+                    const devAPos = layout.drawPosById.get(connectState.devA);
+                    if (devAPos) {
+                        const pts = connectState.points || [];
+                        const origin = pts.length > 0 ? pts[pts.length - 1] : devAPos;
+                        const target = applyGridSnap(isShiftPressed ? applyOrthoSnap(origin, lastMouseWorldPos) : lastMouseWorldPos);
                         ctx.strokeStyle = '#a6da95';
-                        ctx.fillStyle = 'white';
-                        ctx.lineWidth = 2 / zoom;
+                        ctx.lineWidth = 4 / zoom;
+                        ctx.lineCap = 'round';
+                        ctx.lineJoin = 'round';
+                        ctx.setLineDash([4 / zoom, 4 / zoom]);
                         ctx.beginPath();
-                        ctx.arc(p.x, p.y, 4 / zoom, 0, 2*Math.PI);
-                        ctx.fill();
+                        ctx.moveTo(devAPos.x, devAPos.y);
+                        pts.forEach(p => ctx.lineTo(p.x, p.y));
+                        ctx.lineTo(target.x, target.y);
                         ctx.stroke();
-                    });
+                        ctx.setLineDash([]);
+
+                        pts.forEach(p => {
+                            ctx.strokeStyle = '#a6da95';
+                            ctx.fillStyle = 'white';
+                            ctx.lineWidth = 2 / zoom;
+                            ctx.beginPath();
+                            ctx.arc(p.x, p.y, 4 / zoom, 0, 2*Math.PI);
+                            ctx.fill();
+                            ctx.stroke();
+                        });
+                    }
                 }
             }
 
@@ -2391,7 +3062,34 @@ const i18n = {
                 
                 const stackedRack = layout.stackedRackByIndex[i];
 
-                if (d.type === 'rack') {
+                if (d.type === 'note') {
+                    const labelText = d.name || 'Label';
+                    ctx.font = `600 ${11 / zoom}px 'Segoe UI', sans-serif`;
+                    const padX = 8 / zoom;
+                    const nw = Math.max(48 / zoom, ctx.measureText(labelText).width + padX * 2);
+                    const nh = 22 / zoom;
+
+                    if (selectedDeviceIds.has(d.id)) {
+                        ctx.strokeStyle = 'rgba(23, 89, 219, 0.45)';
+                        ctx.lineWidth = 5 / zoom;
+                        ctx.beginPath();
+                        ctx.roundRect(-nw / 2 - 2 / zoom, -nh / 2 - 2 / zoom, nw + 4 / zoom, nh + 4 / zoom, 6 / zoom);
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = theme === 'light' ? '#fef3c7' : '#363a4f';
+                    ctx.strokeStyle = '#df8e1d';
+                    ctx.lineWidth = 1.8 / zoom;
+                    ctx.beginPath();
+                    ctx.roundRect(-nw / 2, -nh / 2, nw, nh, 5 / zoom);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = theme === 'light' ? '#4c4f69' : '#cad3f5';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(labelText, 0, 0.5 / zoom);
+                } else if (d.type === 'rack') {
                     const rw = d.width || 50;
                     const rh = d.height || 110;
                     
