@@ -3665,19 +3665,37 @@ const i18n = {
                     }
                 });
                 if (aps.length > 0) {
-                    const hmKey = `${img.width}x${img.height}|${pixelsPerMeter.toFixed(3)}|${aps.map(a => `${a.x.toFixed(1)},${a.y.toFixed(1)},${a.wifiRadius}`).join(';')}|${walls.map(w => `${w.x1.toFixed(1)},${w.y1.toFixed(1)},${w.x2.toFixed(1)},${w.y2.toFixed(1)},${w.material}`).join(';')}`;
-                    if (heatmapCache.key !== hmKey) {
-                        heatmapCache.key = hmKey;
-                        heatmapCache.result = ENGINE.renderWifiHeatmapCanvas(img.width, img.height, aps, walls, pixelsPerMeter);
-                    }
-                    if (heatmapCache.result && heatmapCache.result.canvas) {
-                        const hm = heatmapCache.result;
+                    if (walls.length === 0) {
+                        // Direct native HiDPI vector gradients — infinite crispness at any zoom
                         ctx.save();
-                        ctx.imageSmoothingEnabled = true;
-                        ctx.imageSmoothingQuality = 'high';
-                        if (walls.length > 0) ctx.filter = 'blur(3px)';
-                        ctx.drawImage(hm.canvas, hm.x, hm.y, hm.w, hm.h);
+                        aps.forEach(ap => {
+                            const rPx = Math.max(1, ap.wifiRadius || 12) * 1.45 * pixelsPerMeter;
+                            const grad = ctx.createRadialGradient(ap.x, ap.y, 0, ap.x, ap.y, rPx);
+                            grad.addColorStop(0.00, 'rgba(46, 204, 113, 0.44)');
+                            grad.addColorStop(0.32, 'rgba(130, 214, 96, 0.38)');
+                            grad.addColorStop(0.58, 'rgba(245, 178, 68, 0.30)');
+                            grad.addColorStop(0.80, 'rgba(237, 115, 96, 0.16)');
+                            grad.addColorStop(1.00, 'rgba(237, 95, 100, 0.00)');
+                            ctx.fillStyle = grad;
+                            ctx.beginPath();
+                            ctx.arc(ap.x, ap.y, rPx, 0, 2 * Math.PI);
+                            ctx.fill();
+                        });
                         ctx.restore();
+                    } else {
+                        const hmKey = `${img.width}x${img.height}|${pixelsPerMeter.toFixed(3)}|${aps.map(a => `${a.x.toFixed(1)},${a.y.toFixed(1)},${a.wifiRadius}`).join(';')}|${walls.map(w => `${w.x1.toFixed(1)},${w.y1.toFixed(1)},${w.x2.toFixed(1)},${w.y2.toFixed(1)},${w.material}`).join(';')}`;
+                        if (heatmapCache.key !== hmKey) {
+                            heatmapCache.key = hmKey;
+                            heatmapCache.result = ENGINE.renderWifiHeatmapCanvas(img.width, img.height, aps, walls, pixelsPerMeter);
+                        }
+                        if (heatmapCache.result && heatmapCache.result.canvas) {
+                            const hm = heatmapCache.result;
+                            ctx.save();
+                            ctx.imageSmoothingEnabled = true;
+                            ctx.imageSmoothingQuality = 'high';
+                            ctx.drawImage(hm.canvas, hm.x, hm.y, hm.w, hm.h);
+                            ctx.restore();
+                        }
                     }
                 }
             }

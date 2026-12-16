@@ -103,9 +103,9 @@
     }
 
     function renderWifiHeatmapCanvas(imgW, imgH, aps, walls, pixelsPerMeter) {
-        if (!imgW || !imgH || !aps.length || !pixelsPerMeter) return null;
+        if (!imgW || !imgH || !aps.length || !pixelsPerMeter || !walls.length) return null;
 
-        // Compute tight bounding box covering all AP coverage zones so large PDFs keep high resolution
+        // Compute tight bounding box covering all AP coverage zones so large PDFs keep crisp hi-res
         let minX = imgW, minY = imgH, maxX = 0, maxY = 0;
         const apData = aps.map(ap => {
             const radM = Math.max(1, ap.wifiRadius || 12);
@@ -126,41 +126,23 @@
         const bh = by2 - by;
         if (bw <= 2 || bh <= 2) return null;
 
-        const maxGrid = walls.length > 0 ? 520 : 640;
+        const maxGrid = 900;
         const scale = Math.min(1, maxGrid / Math.max(bw, bh));
-        const gw = Math.max(48, Math.round(bw * scale));
-        const gh = Math.max(48, Math.round(bh * scale));
+        const gw = Math.max(64, Math.round(bw * scale));
+        const gh = Math.max(64, Math.round(bh * scale));
 
         const off = document.createElement('canvas');
         off.width = gw;
         off.height = gh;
         const octx = off.getContext('2d');
 
-        // Fast infinite-smoothness radial gradients when no RF walls exist
-        if (walls.length === 0) {
-            apData.forEach(ap => {
-                const cx = (ap.x - bx) * (gw / bw);
-                const cy = (ap.y - by) * (gh / bh);
-                const r = ap.maxRPx * (gw / bw);
-                const grad = octx.createRadialGradient(cx, cy, 0, cx, cy, r);
-                grad.addColorStop(0.00, 'rgba(46, 204, 113, 0.44)');
-                grad.addColorStop(0.32, 'rgba(130, 214, 96, 0.38)');
-                grad.addColorStop(0.58, 'rgba(245, 178, 68, 0.30)');
-                grad.addColorStop(0.80, 'rgba(237, 115, 96, 0.16)');
-                grad.addColorStop(1.00, 'rgba(237, 95, 100, 0.00)');
-                octx.fillStyle = grad;
-                octx.beginPath();
-                octx.arc(cx, cy, r, 0, 2 * Math.PI);
-                octx.fill();
-            });
-            return { canvas: off, x: bx, y: by, w: bw, h: bh };
-        }
-
         const imgData = octx.createImageData(gw, gh);
         const buf = imgData.data;
 
         const wallMeta = walls.map(w => ({
             x1: w.x1, y1: w.y1, x2: w.x2, y2: w.y2,
+            minX: Math.min(w.x1, w.x2), maxX: Math.max(w.x1, w.x2),
+            minY: Math.min(w.y1, w.y2), maxY: Math.max(w.y1, w.y2),
             db: (Object.hasOwn(WALL_MATERIALS, w.material) ? WALL_MATERIALS[w.material].db : 6)
         }));
 
@@ -176,21 +158,24 @@
 
                 for (let a = 0; a < apData.length; a++) {
                     const ap = apData[a];
-                    const distPx = Math.hypot(wx - ap.x, wy - ap.y);
+                    const dx = wx - ap.x, dy = wy - ap.y;
+                    const distPx = Math.hypot(dx, dy);
+                    if (distPx >= ap.maxRPx) continue;
                     const distM = distPx / pixelsPerMeter;
-                    if (distM >= ap.maxR) continue;
 
                     const refRatio = Math.max(0.25, distM) / ap.radM;
                     let rssi = -68 - 32 * Math.log10(refRatio);
 
+                    const rMinX = ap.x < wx ? ap.x : wx, rMaxX = ap.x > wx ? ap.x : wx;
+                    const rMinY = ap.y < wy ? ap.y : wy, rMaxY = ap.y > wy ? ap.y : wy;
                     for (let w = 0; w < wallMeta.length; w++) {
                         const wl = wallMeta[w];
+                        if (wl.maxX < rMinX || wl.minX > rMaxX || wl.maxY < rMinY || wl.minY > rMaxY) continue;
                         if (segmentsIntersect(ap.x, ap.y, wx, wy, wl.x1, wl.y1, wl.x2, wl.y2)) {
                             rssi -= wl.db;
                         }
                     }
 
-                    // Smooth radial edge taper so alpha hits 0 cleanly at maxR (no circular cliff)
                     const edgeT = Math.max(0, 1 - distM / ap.maxR);
                     const edgeFade = Math.min(1, edgeT * 3.5);
                     if (rssi > bestDbm) {
