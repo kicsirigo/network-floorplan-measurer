@@ -293,18 +293,33 @@
     }
 
     function generateClientPdfReport(jsPDF, opts) {
-        const { canvasDataUrl, canvasW, canvasH, bom, poeRows, cableList, pixelsPerMeter, bomSlackPct, bomDropMeters } = opts;
+        const { canvasDataUrl, canvasW, canvasH, bom, poeRows, cableList, pixelsPerMeter, bomSlackPct, bomDropMeters, theme } = opts;
+        const isDark = theme === 'dark';
+        const bgRgb = isDark ? [30, 32, 48] : [255, 255, 255];
+        const titleRgb = isDark ? [202, 211, 245] : [30, 41, 59];
+        const subRgb = isDark ? [165, 173, 203] : [100, 116, 139];
+        const bodyRgb = isDark ? [202, 211, 245] : [15, 23, 42];
+        const lineRgb = isDark ? [73, 77, 100] : [203, 213, 225];
+        const dangerRgb = isDark ? [237, 135, 150] : [192, 12, 51];
+
+        const paintBg = doc => {
+            if (!isDark) return;
+            doc.setFillColor(...bgRgb);
+            doc.rect(0, 0, doc.internal.pageSize.getWidth(), doc.internal.pageSize.getHeight(), 'F');
+        };
+
         const orient = canvasW > canvasH ? 'landscape' : 'portrait';
         const pdf = new jsPDF({ orientation: orient, unit: 'mm', format: 'a4' });
+        paintBg(pdf);
 
         // Page 1: Floorplan
         const pW = pdf.internal.pageSize.getWidth();
         const pH = pdf.internal.pageSize.getHeight();
         pdf.setFontSize(13);
-        pdf.setTextColor(30, 41, 59);
+        pdf.setTextColor(...titleRgb);
         pdf.text('Network Floorplan Report', 12, 12);
         pdf.setFontSize(8.5);
-        pdf.setTextColor(100, 116, 139);
+        pdf.setTextColor(...subRgb);
         pdf.text(`Generated: ${new Date().toISOString().slice(0, 10)}  |  Slack: +${bomSlackPct}%  |  Drop: ${bomDropMeters}m/end`, 12, 17);
 
         const availW = pW - 24, availH = pH - 28;
@@ -316,14 +331,16 @@
 
         // Page 2: BOM, Pricing & PoE Budget
         pdf.addPage('a4', 'portrait');
+        paintBg(pdf);
         let y = 16;
         const pageH = pdf.internal.pageSize.getHeight();
         const ensureSpace = need => {
-            if (y + need > pageH - 14) { pdf.addPage('a4', 'portrait'); y = 16; }
+            if (y + need > pageH - 14) { pdf.addPage('a4', 'portrait'); paintBg(pdf); y = 16; }
         };
 
+        pdf.setDrawColor(...lineRgb);
         pdf.setFontSize(14);
-        pdf.setTextColor(30, 41, 59);
+        pdf.setTextColor(...titleRgb);
         pdf.text('Bill of Materials, Pricing & PoE Budget', 14, y);
         y += 8;
 
@@ -331,12 +348,12 @@
         pdf.setFontSize(10);
         pdf.text('Cables Summary', 14, y); y += 5;
         pdf.setFontSize(8.5);
-        pdf.setTextColor(71, 85, 105);
+        pdf.setTextColor(...subRgb);
         pdf.text('Type', 14, y); pdf.text('Runs', 56, y); pdf.text('Net (m)', 76, y); pdf.text('Total (m)', 104, y); pdf.text('Est. Cost ($)', 142, y);
         y += 2; pdf.line(14, y, 196, y); y += 4.5;
 
         let grandCost = 0;
-        pdf.setTextColor(15, 23, 42);
+        pdf.setTextColor(...bodyRgb);
         Object.keys(bom.cableStats).forEach(k => {
             ensureSpace(6);
             const st = bom.cableStats[k];
@@ -351,13 +368,13 @@
 
         // Devices table
         y += 5; ensureSpace(16);
-        pdf.setFontSize(10); pdf.setTextColor(30, 41, 59);
+        pdf.setFontSize(10); pdf.setTextColor(...titleRgb);
         pdf.text('Devices Summary', 14, y); y += 5;
-        pdf.setFontSize(8.5); pdf.setTextColor(71, 85, 105);
+        pdf.setFontSize(8.5); pdf.setTextColor(...subRgb);
         pdf.text('Type', 14, y); pdf.text('Count', 56, y); pdf.text('Est. Cost ($)', 78, y); pdf.text('Names', 112, y);
         y += 2; pdf.line(14, y, 196, y); y += 4.5;
 
-        pdf.setTextColor(15, 23, 42);
+        pdf.setTextColor(...bodyRgb);
         Object.keys(bom.devStats).forEach(k => {
             ensureSpace(6);
             const st = bom.devStats[k];
@@ -370,21 +387,21 @@
         });
 
         y += 2; pdf.line(14, y, 196, y); y += 5;
-        pdf.setFontSize(10); pdf.setTextColor(15, 23, 42);
+        pdf.setFontSize(10); pdf.setTextColor(...titleRgb);
         pdf.text(`Estimated Total Material Cost: $${grandCost.toFixed(2)}`, 14, y);
         y += 9;
 
         // PoE Budget
         if (poeRows.length > 0) {
             ensureSpace(16);
-            pdf.setFontSize(10); pdf.setTextColor(30, 41, 59);
+            pdf.setFontSize(10); pdf.setTextColor(...titleRgb);
             pdf.text('PoE Power Budget', 14, y); y += 5;
-            pdf.setFontSize(8.5); pdf.setTextColor(71, 85, 105);
+            pdf.setFontSize(8.5); pdf.setTextColor(...subRgb);
             pdf.text('Switch / Source', 14, y); pdf.text('Used (W)', 80, y); pdf.text('Budget (W)', 110, y); pdf.text('Status', 146, y);
             y += 2; pdf.line(14, y, 196, y); y += 4.5;
             poeRows.forEach(p => {
                 ensureSpace(6);
-                pdf.setTextColor(p.overloaded ? 192 : 15, p.overloaded ? 12 : 23, p.overloaded ? 51 : 42);
+                pdf.setTextColor(...(p.overloaded ? dangerRgb : bodyRgb));
                 pdf.text(String(p.name), 14, y);
                 pdf.text(`${p.usedW} W`, 80, y);
                 pdf.text(`${p.budgetW} W`, 110, y);
@@ -396,17 +413,19 @@
         // Page 3: Cable IDs & Port Patch Schedule
         if (cableList.length > 0 || bom.portRows.length > 0) {
             pdf.addPage('a4', 'portrait');
+            paintBg(pdf);
+            pdf.setDrawColor(...lineRgb);
             y = 16;
-            pdf.setFontSize(14); pdf.setTextColor(30, 41, 59);
+            pdf.setFontSize(14); pdf.setTextColor(...titleRgb);
             pdf.text('Cable Schedule & Port Patch Table', 14, y);
             y += 8;
 
             if (cableList.length > 0) {
                 pdf.setFontSize(10); pdf.text('Cable IDs', 14, y); y += 5;
-                pdf.setFontSize(8.5); pdf.setTextColor(71, 85, 105);
+                pdf.setFontSize(8.5); pdf.setTextColor(...subRgb);
                 pdf.text('ID', 14, y); pdf.text('Type', 36, y); pdf.text('Length', 62, y); pdf.text('Route / Endpoints', 90, y);
                 y += 2; pdf.line(14, y, 196, y); y += 4.5;
-                pdf.setTextColor(15, 23, 42);
+                pdf.setTextColor(...bodyRgb);
                 cableList.forEach(c => {
                     ensureSpace(6);
                     pdf.text(c.code, 14, y);
@@ -420,12 +439,12 @@
 
             if (bom.portRows.length > 0) {
                 ensureSpace(16);
-                pdf.setFontSize(10); pdf.setTextColor(30, 41, 59);
+                pdf.setFontSize(10); pdf.setTextColor(...titleRgb);
                 pdf.text('Configured Ports', 14, y); y += 5;
-                pdf.setFontSize(8.5); pdf.setTextColor(71, 85, 105);
+                pdf.setFontSize(8.5); pdf.setTextColor(...subRgb);
                 pdf.text('Device', 14, y); pdf.text('Port', 52, y); pdf.text('Label', 68, y); pdf.text('VLAN', 102, y); pdf.text('Mode', 118, y); pdf.text('Connected To', 142, y);
                 y += 2; pdf.line(14, y, 196, y); y += 4.5;
-                pdf.setTextColor(15, 23, 42);
+                pdf.setTextColor(...bodyRgb);
                 bom.portRows.forEach(r => {
                     ensureSpace(6);
                     pdf.text(String(r.device).slice(0, 20), 14, y);

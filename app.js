@@ -17,7 +17,7 @@ const i18n = {
             titleUndo: "Undo (Ctrl+Z)", titleRedo: "Redo (Ctrl+Y)",
             btnOpen: "Open", btnFile: "File", btnLayers: "Layers", btnGrid: "Grid", btnRedo: "Redo",
             layerData: "Data Cables", layerPower: "Power Cables", layerWireways: "Wire-ways",
-            layerWalls: "RF Walls", layerCctv: "Camera FOV", layerWifi: "Wi-Fi Heatmap", layerLabels: "Cable Labels & Notes",
+            layerWalls: "RF Walls", layerCctv: "Camera FOV", layerWifi: "Wi-Fi Heatmap", layerLabels: "Cable Labels & Notes", layerDarkFloorplan: "Dark Blueprint Mode",
             swDeviceName: "Name:", swDeviceNamePh: "Device name", swPorts: "Ports:",
             swPreset: "Model:", swPresetCustom: "Custom", swPrice: "Price ($):",
             swPoeBudget: "PoE Budget (W):", swPoeDraw: "PoE Draw (W):",
@@ -86,7 +86,7 @@ const i18n = {
             titleUndo: "Visszavonás (Ctrl+Z)", titleRedo: "Újra (Ctrl+Y)",
             btnOpen: "Megnyitás", btnFile: "Fájl", btnLayers: "Rétegek", btnGrid: "Rács", btnRedo: "Újra",
             layerData: "Adatkábelek", layerPower: "Erősáramú kábelek", layerWireways: "Nyomvonalak",
-            layerWalls: "RF Falak", layerCctv: "Kamera látószög", layerWifi: "Wi-Fi hőtérkép", layerLabels: "Címkék és jegyzetek",
+            layerWalls: "RF Falak", layerCctv: "Kamera látószög", layerWifi: "Wi-Fi hőtérkép", layerLabels: "Címkék és jegyzetek", layerDarkFloorplan: "Sötét alaprajz mód",
             swDeviceName: "Név:", swDeviceNamePh: "Eszköz neve", swPorts: "Portok:",
             swPreset: "Modell:", swPresetCustom: "Egyéni", swPrice: "Ár ($):",
             swPoeBudget: "PoE keret (W):", swPoeDraw: "PoE fogy. (W):",
@@ -354,7 +354,7 @@ const i18n = {
     let wireways = [{ points: [] }];
     let activeCableIndex = 0, activeWirewayIndex = 0, pixelsPerMeter = null;
     let showLayers = true, snapToGrid = false;
-    let layers = { data: true, power: true, wireways: true, walls: true, cctv: true, wifi: false, labels: true };
+    let layers = { data: true, power: true, wireways: true, walls: true, cctv: true, wifi: false, labels: true, darkFloorplan: true };
     let showCableLabels = true, showWifiCoverage = false;
     let bomSlackPct = 10, bomDropMeters = 2;
     let cablePrices = Object.assign(Object.create(null), ENGINE.DEFAULT_CABLE_PRICES);
@@ -2843,7 +2843,8 @@ const i18n = {
                 cableList: buildCableLabelList(),
                 pixelsPerMeter,
                 bomSlackPct,
-                bomDropMeters
+                bomDropMeters,
+                theme
             });
         } catch (e) {
             console.error("PDF export failed, falling back to PNG", e);
@@ -3335,7 +3336,14 @@ const i18n = {
         ctx.scale(zoom, zoom);
 
         if (img.src) {
-            ctx.drawImage(img, 0, 0);
+            if (theme === 'dark' && layers.darkFloorplan) {
+                ctx.save();
+                ctx.filter = 'invert(0.88) hue-rotate(180deg) brightness(0.95) contrast(1.05)';
+                ctx.drawImage(img, 0, 0);
+                ctx.restore();
+            } else {
+                ctx.drawImage(img, 0, 0);
+            }
         }
 
         if (snapToGrid && !isExport && img.src) {
