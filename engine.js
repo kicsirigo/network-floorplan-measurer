@@ -104,10 +104,10 @@
 
     function renderWifiHeatmapCanvas(imgW, imgH, aps, walls, pixelsPerMeter) {
         if (!imgW || !imgH || !aps.length || !pixelsPerMeter) return null;
-        const maxGrid = 140;
+        const maxGrid = 360;
         const scale = Math.min(1, maxGrid / Math.max(imgW, imgH));
-        const gw = Math.max(20, Math.round(imgW * scale));
-        const gh = Math.max(20, Math.round(imgH * scale));
+        const gw = Math.max(24, Math.round(imgW * scale));
+        const gh = Math.max(24, Math.round(imgH * scale));
 
         const off = document.createElement('canvas');
         off.width = gw;
@@ -151,20 +151,20 @@
                     if (rssi > bestDbm) bestDbm = rssi;
                 }
 
-                if (bestDbm < -84) continue;
+                if (bestDbm < -88) continue;
                 const idx = (gy * gw + gx) * 4;
                 let r = 0, g = 0, b = 0, alpha = 0;
                 if (bestDbm >= -55) {
-                    r = 46; g = 204; b = 113; alpha = 108;
+                    r = 46; g = 204; b = 113; alpha = 104;
                 } else if (bestDbm >= -65) {
                     const t = (bestDbm + 65) / 10;
-                    r = Math.round(166 - 120 * t); g = Math.round(218 - 14 * t); b = Math.round(70 + 43 * t); alpha = 96;
+                    r = Math.round(166 - 120 * t); g = Math.round(218 - 14 * t); b = Math.round(70 + 43 * t); alpha = Math.round(92 + 12 * t);
                 } else if (bestDbm >= -74) {
                     const t = (bestDbm + 74) / 9;
-                    r = Math.round(245 - 79 * t); g = Math.round(169 + 49 * t); b = Math.round(60 + 10 * t); alpha = 82;
+                    r = Math.round(245 - 79 * t); g = Math.round(169 + 49 * t); b = Math.round(60 + 10 * t); alpha = Math.round(76 + 16 * t);
                 } else {
-                    const t = (bestDbm + 84) / 10;
-                    r = 237; g = Math.round(95 + 74 * t); b = 100; alpha = Math.round(18 + 56 * t);
+                    const t = Math.max(0, (bestDbm + 88) / 14);
+                    r = 237; g = Math.round(95 + 74 * t); b = 100; alpha = Math.round(76 * t * t);
                 }
                 buf[idx] = r;
                 buf[idx + 1] = g;

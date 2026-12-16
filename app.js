@@ -3399,6 +3399,8 @@ const i18n = {
                     if (heatmapCache.canvas) {
                         ctx.save();
                         ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.filter = 'blur(4px)';
                         ctx.drawImage(heatmapCache.canvas, 0, 0, img.width, img.height);
                         ctx.restore();
                     }
