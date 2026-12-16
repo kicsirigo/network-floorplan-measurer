@@ -40,6 +40,7 @@ const i18n = {
             alertFileTooLarge: "File is too large (max 20 MB).",
             alertUnsupportedFile: "Unsupported file type. Use PNG, JPEG, WebP, GIF, BMP, PDF, or .plan/.json.",
             alertInvalidImg: "Invalid or disallowed floorplan image source in plan file.",
+            alertImgLoadErr: "Failed to load the floorplan image. The file may be corrupted or unsupported.",
             alertPdfErr: "Failed to render PDF floorplan.",
             alertPdfFileProto: "PDF loading requires opening the app via a local HTTP server (e.g. python3 -m http.server) instead of file://.",
             textActive: "Active (#{0})", textTotal: "Total",
@@ -82,6 +83,7 @@ const i18n = {
             alertFileTooLarge: "A fájl túl nagy (max. 20 MB).",
             alertUnsupportedFile: "Nem támogatott fájltípus. Használj PNG, JPEG, WebP, GIF, BMP, PDF vagy .plan/.json fájlt.",
             alertInvalidImg: "Érvénytelen vagy nem engedélyezett alaprajz képforrás a tervfájlban.",
+            alertImgLoadErr: "Nem sikerült betölteni az alaprajz képet. A fájl sérült vagy nem támogatott.",
             alertPdfErr: "Nem sikerült megjeleníteni a PDF alaprajzot.",
             alertPdfFileProto: "A PDF betöltéséhez nyisd meg az alkalmazást helyi HTTP szerverről (pl. python3 -m http.server), ne közvetlenül file://-ról.",
             textActive: "Aktuális (#{0})", textTotal: "Összesen",
@@ -410,7 +412,10 @@ const i18n = {
 
     function setMode(newMode) {
         mode = newMode;
-        Object.values(MODE_BUTTONS).forEach(b => b.classList.remove('active'));
+        Object.values(MODE_BUTTONS).forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-pressed', 'false');
+        });
         btnNewCable.classList.remove('active');
         btnNewWireway.classList.remove('active');
         canvasContainer.classList.remove('delete-mode', 'select-mode');
@@ -418,7 +423,10 @@ const i18n = {
 
         if (activePlaceDevice) {
             activePlaceDevice = null;
-            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active-place'));
+            document.querySelectorAll('.sidebar-item').forEach(i => {
+                i.classList.remove('active-place');
+                i.setAttribute('aria-pressed', 'false');
+            });
         }
         if (newMode !== 'select') {
             selectedDeviceIds.clear();
@@ -430,6 +438,7 @@ const i18n = {
 
         if (MODE_BUTTONS[newMode]) {
             MODE_BUTTONS[newMode].classList.add('active');
+            MODE_BUTTONS[newMode].setAttribute('aria-pressed', 'true');
         }
         if (newMode === 'delete') canvasContainer.classList.add('delete-mode');
         else if (newMode === 'select') canvasContainer.classList.add('select-mode');
@@ -455,7 +464,11 @@ const i18n = {
             el.innerText = t(el.getAttribute('data-i18n'));
         });
         document.querySelectorAll('[data-i18n-title]').forEach(el => {
-            el.title = t(el.getAttribute('data-i18n-title'));
+            const label = t(el.getAttribute('data-i18n-title'));
+            el.title = label;
+            if (el.hasAttribute('aria-label')) {
+                el.setAttribute('aria-label', label);
+            }
         });
         document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
             el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
@@ -477,11 +490,13 @@ const i18n = {
             if (activePlaceDevice === item.dataset.type) {
                 activePlaceDevice = null;
                 item.classList.remove('active-place');
+                item.setAttribute('aria-pressed', 'false');
                 setMode('select');
             } else {
                 setMode('none');
                 activePlaceDevice = item.dataset.type;
                 item.classList.add('active-place');
+                item.setAttribute('aria-pressed', 'true');
             }
             redraw();
         });
@@ -554,6 +569,7 @@ const i18n = {
                             alert(t('alertInvalidImg'));
                             return;
                         }
+                        img.onerror = () => { alert(t('alertImgLoadErr')); };
                         img.onload = () => { resizeCanvas(); restoreState(data, true); saveFloorplanImage(); autoSave(); };
                         img.src = data.imgSrc;
                     } else if (img.src) {
@@ -608,8 +624,10 @@ const i18n = {
     }
 
     document.getElementById('upload').addEventListener('change', e => {
-        const file = e.target.files[0]; if (!file) return;
+        const file = e.target.files[0];
+        if (!file) return;
         handleFileLoad(file);
+        e.target.value = '';
     });
 
     window.addEventListener('dragover', e => {
@@ -628,6 +646,7 @@ const i18n = {
             alert(t('alertInvalidImg'));
             return;
         }
+        img.onerror = () => { alert(t('alertImgLoadErr')); };
         img.onload = () => {
             resizeCanvas();
             if (pendingPlanData) {
@@ -1092,6 +1111,31 @@ const i18n = {
     // --- SWITCH PANEL LOGIC ---
     let switchModalDevice = null;
     let swSelectedPort = null;
+    let lastFocusedBeforeModal = null;
+
+    function getModalFocusable(container) {
+        return [...container.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')]
+            .filter(el => el.offsetParent !== null);
+    }
+
+    document.getElementById('switch-modal').addEventListener('keydown', e => {
+        if (e.key !== 'Tab') return;
+        const focusables = getModalFocusable(document.getElementById('switch-modal'));
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey) {
+            if (document.activeElement === first || !document.getElementById('switch-modal').contains(document.activeElement)) {
+                e.preventDefault();
+                last.focus();
+            }
+        } else {
+            if (document.activeElement === last || !document.getElementById('switch-modal').contains(document.activeElement)) {
+                e.preventDefault();
+                first.focus();
+            }
+        }
+    });
 
     function getDefaultPortCount(type) {
         if (type === 'switch' || type === 'patch' || type === 'patchpanel') return 24;
@@ -1107,6 +1151,7 @@ const i18n = {
     }
 
     function openSwitchModal(device) {
+        lastFocusedBeforeModal = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         modalOpenSnapshot = captureStateSnapshot();
         modalDirty = false;
         switchModalDevice = device;
@@ -1138,6 +1183,7 @@ const i18n = {
             rackInfo.style.display = 'block';
             document.getElementById('sw-btn-clear-port').style.display = 'none';
             document.getElementById('switch-modal-overlay').classList.add('open');
+            document.getElementById('sw-device-name').focus();
             return;
         } else {
             document.getElementById('sw-f-port-count').parentElement.style.display = 'flex';
@@ -1152,12 +1198,13 @@ const i18n = {
         buildSwitchFaceplate(device);
         showSwEditor(null);
         document.getElementById('switch-modal-overlay').classList.add('open');
+        document.getElementById('sw-device-name').focus();
     }
 
     function buildSwitchFaceplate(device) {
         const portCount = device.portCount;
         const ledRow = document.getElementById('sw-port-leds');
-        ledRow.innerHTML = '';
+        ledRow.replaceChildren();
         for (let p = 1; p <= portCount; p++) {
             const led = document.createElement('div');
             led.className = 'sw-port-led';
@@ -1225,6 +1272,10 @@ const i18n = {
         switchModalDevice = null;
         swSelectedPort = null;
         document.getElementById('switch-modal-overlay').classList.remove('open');
+        if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+            lastFocusedBeforeModal.focus();
+        }
+        lastFocusedBeforeModal = null;
         autoSave(); redraw();
     }
     document.getElementById('switch-modal-close').addEventListener('click', closeSwModal);
@@ -2113,6 +2164,7 @@ const i18n = {
     document.getElementById('btn-autosave').addEventListener('click', (e) => {
         autoSaveEnabled = !autoSaveEnabled;
         e.currentTarget.classList.toggle('active', autoSaveEnabled);
+        e.currentTarget.setAttribute('aria-checked', autoSaveEnabled ? 'true' : 'false');
         if (!autoSaveEnabled) {
             if (autoSaveTimer !== null) {
                 clearTimeout(autoSaveTimer);
@@ -2127,6 +2179,7 @@ const i18n = {
     btnLayers.addEventListener('click', () => {
         showLayers = !showLayers;
         btnLayers.classList.toggle('active', showLayers);
+        btnLayers.setAttribute('aria-pressed', showLayers ? 'true' : 'false');
         document.getElementById('layers-icon').innerHTML = showLayers ? ICON_EYE : ICON_EYE_OFF;
         redraw();
     });
@@ -2134,6 +2187,7 @@ const i18n = {
     btnGrid.addEventListener('click', () => {
         snapToGrid = !snapToGrid;
         btnGrid.classList.toggle('active', snapToGrid);
+        btnGrid.setAttribute('aria-pressed', snapToGrid ? 'true' : 'false');
         redraw();
     });
 
@@ -2535,7 +2589,8 @@ const i18n = {
             if (!data || typeof data !== 'object' || Array.isArray(data)) return;
             const storedImg = localStorage.getItem(STORAGE_IMG_KEY) || data.imgSrc;
             if (storedImg && isSafeRasterDataUrl(storedImg)) {
-                img.onload = () => { resizeCanvas(); restoreState(data, true); };
+                img.onerror = () => { alert(t('alertImgLoadErr')); };
+        img.onload = () => { resizeCanvas(); restoreState(data, true); };
                 img.src = storedImg;
             } else {
                 restoreState(data, false);
@@ -2549,14 +2604,17 @@ const i18n = {
     resizeCanvas();
     loadSavedWorkspace();
     updateLanguageUI();
-    document.getElementById('btn-mobile-menu').addEventListener('click', () => {
-        toolbarMain.classList.toggle('open');
+    const btnMobileMenu = document.getElementById('btn-mobile-menu');
+    btnMobileMenu.addEventListener('click', () => {
+        const isOpen = toolbarMain.classList.toggle('open');
+        btnMobileMenu.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     });
 
     toolbarMain.querySelectorAll('button').forEach(btn => {
         btn.addEventListener('click', () => {
             if (window.innerWidth <= 768) {
                 toolbarMain.classList.remove('open');
+                btnMobileMenu.setAttribute('aria-expanded', 'false');
             }
         });
     });
@@ -2571,7 +2629,7 @@ const i18n = {
         if (!dev.ports) dev.ports = {};
         dev.portCount = clampPortCount(dev.portCount, getDefaultPortCount(dev.type));
         
-        portPopupGrid.innerHTML = '';
+        portPopupGrid.replaceChildren();
         for (let i = 1; i <= dev.portCount; i++) {
             const p = dev.ports[i] || {};
             const btn = document.createElement('div');

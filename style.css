@@ -4,13 +4,13 @@
     --panel: #e6e9ef;
     --surface: #dce0e8;
     --text: #4c4f69;
-    --subtext: #6c6f85;
+    --subtext: #5c5f77;
     --border: #bcc0cc;
-    --accent: #1e66f5;
-    --accent-hover: #1e66f5cc;
-    --success: #40a02b;
+    --accent: #1759db;
+    --accent-hover: #1759dbcc;
+    --success: #227316;
     --warning: #df8e1d;
-    --danger: #d20f39;
+    --danger: #c00c33;
     --canvas-bg: #ccd0da;
     --shadow: rgba(76, 79, 105, 0.16);
     --dev-router: #c6a0f6;
@@ -48,6 +48,7 @@ body {
     background: var(--bg);
     color: var(--text);
     height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -164,6 +165,7 @@ select {
     transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     outline: none;
     white-space: nowrap;
+    touch-action: manipulation;
 }
 
 .top-bar-left > button,
@@ -423,6 +425,7 @@ canvas {
 .sidebar-item {
     width: 34px;
     height: 34px;
+    padding: 0;
     background: var(--bg);
     border: 1.5px solid var(--border);
     border-radius: 7px;
@@ -526,10 +529,16 @@ canvas {
 }
 
 .ctx-item {
+    width: 100%;
+    height: auto;
     padding: 8px 12px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
     cursor: pointer;
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     gap: 8px;
     font-size: 12.5px;
     font-weight: 600;
@@ -539,6 +548,7 @@ canvas {
 
 .ctx-item:hover {
     background: var(--bg);
+    border-color: transparent;
 }
 
 .ctx-item.danger {
@@ -689,7 +699,7 @@ canvas {
     justify-content: center;
     font-size: 9px;
     font-weight: 700;
-    color: #555870;
+    color: #8c92b3;
     transition: all 0.15s;
 }
 
@@ -961,18 +971,19 @@ canvas {
 
     #sidebar {
         width: 100%;
-        height: 46px;
+        height: calc(48px + env(safe-area-inset-bottom));
         flex-direction: row;
         border-right: none;
         border-top: 1px solid var(--border);
         overflow-x: auto;
         justify-content: center;
-        padding: 5px 8px;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
         gap: 8px;
     }
 
-    .sidebar-title {
-        display: none;
+    .sidebar-item {
+        width: 36px;
+        height: 36px;
     }
 
     .measurements-pill {
@@ -998,5 +1009,16 @@ canvas {
 
     .sw-field-row label {
         font-size: 11.5px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }
