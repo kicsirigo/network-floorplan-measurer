@@ -17,6 +17,7 @@
     --dev-switch: #8bd5ca;
     --dev-patch: #f5bde6;
     --dev-ap: #eed49f;
+    --dev-camera: #e64553;
     --dev-pc: #8caaee;
     --dev-rack: #7c7f93;
     --dev-note: #df8e1d;
@@ -299,6 +300,11 @@ svg.icon * {
     display: flex;
 }
 
+.dropdown-menu-right {
+    left: auto;
+    right: 0;
+}
+
 .dropdown-item {
     width: 100%;
     height: 30px;
@@ -449,6 +455,7 @@ canvas {
 .sidebar-item[data-type="switch"] { --dev-color: var(--dev-switch); }
 .sidebar-item[data-type="patch"]  { --dev-color: var(--dev-patch); }
 .sidebar-item[data-type="ap"]     { --dev-color: var(--dev-ap); }
+.sidebar-item[data-type="camera"] { --dev-color: var(--dev-camera); }
 .sidebar-item[data-type="pc"]     { --dev-color: var(--dev-pc); }
 .sidebar-item[data-type="rack"]   { --dev-color: var(--dev-rack); }
 .sidebar-item[data-type="note"]   { --dev-color: var(--dev-note); }
@@ -674,6 +681,146 @@ canvas {
 #switch-modal-close:hover {
     background: var(--surface);
     color: var(--text);
+}
+
+#sw-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+}
+
+.sw-meta-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+    color: var(--subtext);
+}
+
+.sw-meta-field input,
+.sw-meta-field select {
+    height: 26px;
+    padding: 2px 6px;
+    font-size: 12px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.sw-meta-field input {
+    width: 64px;
+}
+
+.sw-meta-field select {
+    padding-right: 22px;
+    max-width: 210px;
+}
+
+.sw-cam-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.poe-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--surface);
+    color: var(--success);
+    border: 1px solid var(--border);
+}
+
+.poe-badge.overload {
+    background: var(--danger);
+    color: var(--bg);
+    border-color: var(--danger);
+}
+
+.rack-elevation {
+    margin-top: 8px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background: #141622;
+    padding: 10px;
+    color: #cad3f5;
+}
+
+.rack-elev-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #a5adcb;
+}
+
+.rack-u-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.rack-u-row {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    align-items: center;
+    gap: 6px;
+    min-height: 20px;
+}
+
+.rack-u-num {
+    font-size: 10px;
+    font-weight: 700;
+    color: #8c92b3;
+    text-align: right;
+}
+
+.rack-u-slot {
+    min-height: 20px;
+    border-radius: 3px;
+    border: 1px dashed #353849;
+    background: #1a1d2e;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #cad3f5;
+}
+
+.rack-u-slot.occupied {
+    border-style: solid;
+    border-color: #8aadf4;
+    background: #243056;
+}
+
+.rack-u-slot.empty {
+    color: #6c7086;
+    font-weight: 400;
+}
+
+.bom-status-ok {
+    color: var(--success);
+    font-weight: 700;
+}
+
+.bom-status-overload {
+    color: var(--danger);
+    font-weight: 700;
 }
 
 /* Physical faceplate — always dark like real hardware */

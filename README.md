@@ -19,11 +19,15 @@ A lightweight, client-side web application to place network devices, route cable
 
 ## Features
 
-- **Floorplan Support**: Load standard raster images (PNG, JPEG, WebP, GIF, BMP) or multi-page PDF floorplans (with built-in page switcher) via file picker or drag-and-drop.
+- **Floorplan Support**: Load raster images (PNG, JPEG, WebP, GIF, BMP), multi-page PDF floorplans (with built-in page switcher), or native 2D CAD **DXF** drawings via file picker or drag-and-drop.
 - **Calibration & Scaling (Optional)**: Calibrate the canvas by placing two points along a known wall or doorway and entering its real-world distance in meters.
-- **Cable Estimation, Ortho Snap & Length Labels**: Draw multiple independent cable runs with `Shift` 90°/45° Ortho angle snapping, live rubber-band length preview, on-canvas cable length labels, and real-time aggregation by type (**Cat5e**, **Cat6**, **Cat6a**, **Fiber**, **Power**, **Default**).
-- **Bill of Materials (BOM) & Patch Schedule CSV Export**: Calculate total cable requirements including configurable **slack (%)** and **vertical drop per endpoint (m)**, view summarized cable/device/port tables, and export UTF-8 CSV files (`network_bom.csv` & `port_schedule.csv`).
-- **AP Wi-Fi Coverage Zones**: Toggle scaled translucent Wi-Fi coverage circles around **Access Point (AP)** devices with per-AP configurable radius (1–100 m).
+- **Cable Estimation, Auto Cable IDs, Ortho Snap & Length Labels**: Draw multiple independent cable runs with automatic Cable IDs (`C-001`, `C-002`, ...), `Shift` 90°/45° Ortho snapping, live rubber-band length preview, on-canvas labels, and real-time aggregation by type (**Cat5e**, **Cat6**, **Cat6a**, **Fiber**, **Power**, **Default**).
+- **RF Walls & Wi-Fi Attenuation Heatmap**: Draw walls with material attenuation (**Drywall** `-3 dB`, **Glass** `-2 dB`, **Brick** `-8 dB`, **Concrete** `-15 dB`) and render a cached indoor RF dBm Wi-Fi heatmap around **Access Points (AP)**.
+- **IP Camera FOV / DORI Planning**: Place **IP Cameras (CAM)** with configurable field-of-view angle, rotation, and range; FOV cones automatically ray-cast and clip against walls to reveal blind spots, with DORI distance arcs.
+- **PoE Power Budget Tracking**: Configure switch PoE budgets (`W`) and device PoE draw (`W`) with automatic load calculation and overload warnings in the switch modal, BOM, PDF report, and canvas.
+- **Device Catalog, Pricing & 1U–42U Rack Elevation**: Select realistic hardware presets, edit unit prices for material cost estimates, and inspect visual **1U–42U Rack Elevation** diagrams when clicking any Rack Cabinet.
+- **Discipline Layers**: Toggle **Data Cables**, **Power Cables**, **Wire-ways**, **RF Walls**, **Camera FOV**, **Wi-Fi Heatmap**, and **Cable Labels & Notes** independently from the top-bar Layers menu.
+- **Bill of Materials (BOM), Printable Cable Labels & Multi-Page PDF Report**: Calculate total cable requirements including **slack (%)**, **vertical drop per endpoint (m)**, and estimated material costs; export UTF-8 CSVs (`network_bom.csv`, `port_schedule.csv`), printable A4 cable label sheets (`cable_labels.pdf`), and multi-page client PDF reports (`floorplan_report.pdf`).
 - **Wire-way Routing**: Draft structural pathways and conduits with `Shift` Ortho snap, point dragging, segment insertion, and deletion.
 - **Smart Port Connections**: Link specific ports between two devices in **Connect** mode with optional intermediate bend points; deleting a smart cable or device automatically frees the linked ports.
 - **Unified Select & Move Mode**: Drag devices, bend points, and wire-way nodes, pull new bend points directly from cable/wire-way segments, resize **Rack Cabinets** from any edge or corner, marquee-select (`Shift`/`Ctrl` click supported), duplicate (`Ctrl+D`), nudge (`Arrow` keys), or click a device to configure its ports.
@@ -100,6 +104,7 @@ Then open `http://localhost:8000` in your browser.
 | `N` | New Cable | Starts a new cable run |
 | `W` | Wire-way Tool | Activates wire-way drawing mode |
 | `Q` | New Wire-way | Starts a new wire-way path |
+| `L` | RF Wall Tool | Draws attenuation / occlusion walls (Drywall, Glass, Brick, Concrete) |
 | `C` | Connect Tool | Activates port-to-port smart connection mode |
 | `E` | Delete Tool | Toggles single-element delete mode |
 
