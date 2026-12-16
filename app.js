@@ -36,7 +36,12 @@ const i18n = {
             btnNewCable: "New", btnNewWireway: "New", btnConnect: "Connect", btnDelete: "Delete", selectPort: "Select Port", btnUndo: "Undo", btnClear: "Clear All", btnExport: "Export PDF", btnExportPlan: "Save .plan",
             btnBom: "BOM / CSV", btnCableLabels: "Cable Labels", titleCableLabels: "Show cable length labels on floorplan",
             btnWifiCoverage: "Wi-Fi Coverage", titleWifiCoverage: "Show AP Wi-Fi coverage radius",
-            btnInfo: "Privacy & Info", titlePdfPrev: "Previous Page", titlePdfNext: "Next Page",
+            btnInfo: "Privacy & Info", btnShortcuts: "Shortcuts (?)", shortcutsTitle: "Keyboard Shortcuts",
+            emptyTitle: "Drop a floorplan to start", emptySub: "PNG, JPEG, WebP, PDF, DXF, or .plan workspace", emptyBtn: "Open File (O)", dropHint: "Drop file to load floorplan",
+            btnCancel: "Cancel", btnOk: "OK",
+            toastSavedPlan: "Workspace saved (.plan)", toastExportPdf: "PDF report exported", toastExportCsv: "CSV exported", toastExportLabels: "Cable labels PDF exported", toastScaleSet: "Scale calibrated", toastCleared: "Canvas cleared", toastWiped: "Saved data wiped",
+            copperLimitWarn: "Warning: one or more copper cable runs exceed the 90 m permanent link limit!",
+            titlePdfPrev: "Previous Page", titlePdfNext: "Next Page",
             btnAutosave: "Auto-save", titleAutosave: "Toggle Auto-save to Browser Storage",
             btnWipeStorage: "Wipe Saved", titleWipeStorage: "Wipe saved browser data and reset floorplan",
             confirmWipeStorage: "Remove the floorplan and all saved data from browser storage?",
@@ -105,7 +110,12 @@ const i18n = {
             btnNewCable: "Új", btnNewWireway: "Új", btnConnect: "Összekötés", btnDelete: "Törlés", selectPort: "Válassz Portot", btnUndo: "Vissza", btnClear: "Minden törlése", btnExport: "PDF Export", btnExportPlan: "Mentés .plan",
             btnBom: "Anyagjegyzék / CSV", btnCableLabels: "Kábel feliratok", titleCableLabels: "Kábelhossz címkék megjelenítése az alaprajzon",
             btnWifiCoverage: "Wi-Fi lefedettség", titleWifiCoverage: "AP Wi-Fi lefedettségi sugár megjelenítése",
-            btnInfo: "Adatvédelem és infó", titlePdfPrev: "Előző oldal", titlePdfNext: "Következő oldal",
+            btnInfo: "Adatvédelem és infó", btnShortcuts: "Gyorsbillentyűk (?)", shortcutsTitle: "Gyorsbillentyűk",
+            emptyTitle: "Húzz ide egy alaprajzot", emptySub: "PNG, JPEG, WebP, PDF, DXF vagy .plan fájl", emptyBtn: "Fájl megnyitása (O)", dropHint: "Engedd el a fájlt a betöltéshez",
+            btnCancel: "Mégse", btnOk: "OK",
+            toastSavedPlan: "Munkaterület mentve (.plan)", toastExportPdf: "PDF riport elkészült", toastExportCsv: "CSV exportálva", toastExportLabels: "Kábelcímkék PDF elkészült", toastScaleSet: "Méretarány beállítva", toastCleared: "Vászon törölve", toastWiped: "Mentett adatok törölve",
+            copperLimitWarn: "Figyelem: egy vagy több rézkábel hossza meghaladja a 90 m-es permanent link határt!",
+            titlePdfPrev: "Előző oldal", titlePdfNext: "Következő oldal",
             btnAutosave: "Automatikus mentés", titleAutosave: "Automatikus böngésző-mentés be/ki",
             btnWipeStorage: "Mentés törlése", titleWipeStorage: "Böngészőben tárolt adatok és alaprajz teljes törlése",
             confirmWipeStorage: "Törlöd az alaprajzot és az összes böngészőben tárolt adatot?",
@@ -323,7 +333,10 @@ const i18n = {
     const CABLE_TYPES = Object.assign(Object.create(null), { 'default': { color: '#f5bde6', name: 'Default' }, 'cat5e': { color: '#8aadf4', name: 'Cat5e' }, 'cat6': { color: '#a6da95', name: 'Cat6' }, 'cat6a': { color: '#c6a0f6', name: 'Cat6a' }, 'fiber': { color: '#f5a97f', name: 'Fiber' }, 'power': { color: '#ed8796', name: 'Power' } });
     const btnUndo = document.getElementById('btn-undo'), btnRedo = document.getElementById('btn-redo'), btnClear = document.getElementById('btn-clear');
     const btnExport = document.getElementById('btn-export'), btnExportPlan = document.getElementById('btn-export-plan');
-    const btnBomModal = document.getElementById('btn-bom-modal'), btnInfoModal = document.getElementById('btn-info-modal');
+    const btnBomModal = document.getElementById('btn-bom-modal'), btnInfoModal = document.getElementById('btn-info-modal'), btnShortcutsModal = document.getElementById('btn-shortcuts-modal');
+    const emptyState = document.getElementById('empty-state'), dropOverlay = document.getElementById('drop-overlay'), toastContainer = document.getElementById('toast-container');
+    const btnZoomReset = document.getElementById('btn-zoom-reset');
+    const COPPER_CABLE_TYPES = new Set(['cat5e', 'cat6', 'cat6a']);
     const btnToggleLabels = document.getElementById('btn-toggle-labels'), btnToggleWifi = document.getElementById('btn-toggle-wifi');
     const pdfPageControls = document.getElementById('pdf-page-controls'), pdfPageLabel = document.getElementById('pdf-page-label');
     const btnPdfPrev = document.getElementById('btn-pdf-prev'), btnPdfNext = document.getElementById('btn-pdf-next');
@@ -437,7 +450,85 @@ const i18n = {
         btnRedo.disabled = redoHistory.length === 0;
     }
 
+    function showToast(msg, variant = 'info') {
+        if (!toastContainer) return;
+        const el = document.createElement('div');
+        el.className = 'toast' + (variant === 'success' ? ' toast-success' : (variant === 'error' ? ' toast-error' : ''));
+        el.textContent = msg;
+        toastContainer.appendChild(el);
+        setTimeout(() => el.remove(), 2800);
+    }
+
+    const dialogOverlay = document.getElementById('dialog-modal-overlay');
+    const dialogTitle = document.getElementById('dialog-modal-title');
+    const dialogMsg = document.getElementById('dialog-modal-msg');
+    const dialogInput = document.getElementById('dialog-modal-input');
+    const dialogBtnOk = document.getElementById('dialog-btn-ok');
+    const dialogBtnCancel = document.getElementById('dialog-btn-cancel');
+    const dialogBtnClose = document.getElementById('dialog-modal-close');
+    let activeDialogResolve = null;
+    let lastFocusedBeforeDialog = null;
+
+    function closeCustomDialog(result) {
+        if (!activeDialogResolve) return;
+        const resolve = activeDialogResolve;
+        activeDialogResolve = null;
+        dialogOverlay.classList.remove('open');
+        if (lastFocusedBeforeDialog && typeof lastFocusedBeforeDialog.focus === 'function') lastFocusedBeforeDialog.focus();
+        lastFocusedBeforeDialog = null;
+        resolve(result);
+    }
+
+    function openCustomDialog({ mode: dlgMode, title, message, defaultValue = '' }) {
+        return new Promise(resolve => {
+            if (activeDialogResolve) closeCustomDialog(null);
+            lastFocusedBeforeDialog = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            activeDialogResolve = resolve;
+            dialogTitle.textContent = title || '';
+            dialogMsg.textContent = message || '';
+            if (dlgMode === 'prompt') {
+                dialogInput.value = defaultValue;
+                dialogInput.classList.remove('hidden');
+            } else {
+                dialogInput.classList.add('hidden');
+            }
+            dialogOverlay.classList.add('open');
+            if (dlgMode === 'prompt') {
+                dialogInput.focus();
+                dialogInput.select();
+            } else {
+                dialogBtnOk.focus();
+            }
+        });
+    }
+
+    function showPrompt(message, defaultValue = '') {
+        return openCustomDialog({ mode: 'prompt', title: 'Measurer', message, defaultValue });
+    }
+
+    function showConfirm(message) {
+        return openCustomDialog({ mode: 'confirm', title: 'Measurer', message }).then(v => v === true);
+    }
+
+    dialogBtnOk.addEventListener('click', () => {
+        if (!activeDialogResolve) return;
+        const isPrompt = !dialogInput.classList.contains('hidden');
+        closeCustomDialog(isPrompt ? dialogInput.value : true);
+    });
+    dialogBtnCancel.addEventListener('click', () => closeCustomDialog(null));
+    dialogBtnClose.addEventListener('click', () => closeCustomDialog(null));
+    dialogOverlay.addEventListener('click', e => { if (e.target === dialogOverlay) closeCustomDialog(null); });
+    dialogInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); dialogBtnOk.click(); }
+    });
+
+    document.getElementById('btn-empty-open').addEventListener('click', () => {
+        const up = document.getElementById('upload');
+        if (up) up.click();
+    });
+
     function setWorkspaceEnabled(enabled) {
+        if (emptyState) emptyState.classList.toggle('hidden', !!enabled);
         btnSelect.disabled = !enabled;
         btnScale.disabled = !enabled;
         btnMeasure.disabled = !enabled;
@@ -748,7 +839,7 @@ const i18n = {
                     if (resetWorkspace) {
                         loadImageData(dataUrl, true);
                     } else {
-                        img.onerror = () => { alert(t('alertImgLoadErr')); };
+                        img.onerror = () => { showToast(t('alertImgLoadErr'), 'error'); };
                         img.onload = () => {
                             resizeCanvas();
                             redraw();
@@ -761,7 +852,7 @@ const i18n = {
             })
             .catch(err => {
                 console.error('PDF render failed:', err);
-                alert(t('alertPdfErr'));
+                showToast(t('alertPdfErr'), 'error');
             })
             .finally(() => {
                 if (pdfDoc && typeof pdfDoc.cleanup === 'function') pdfDoc.cleanup();
@@ -780,7 +871,7 @@ const i18n = {
     function handleFileLoad(file) {
         if (!file) return;
         if (file.size > MAX_FILE_BYTES) {
-            alert(t('alertFileTooLarge'));
+            showToast(t('alertFileTooLarge'), 'error');
             return;
         }
         const reader = new FileReader();
@@ -794,11 +885,11 @@ const i18n = {
                     }
                     if (data.imgSrc !== undefined && data.imgSrc !== null) {
                         if (!isSafeRasterDataUrl(data.imgSrc)) {
-                            alert(t('alertInvalidImg'));
+                            showToast(t('alertInvalidImg'), 'error');
                             return;
                         }
                         currentPdfBuffer = null; pdfNumPages = 0; pdfCurrentPage = 1; updatePdfPageUI();
-                        img.onerror = () => { alert(t('alertImgLoadErr')); };
+                        img.onerror = () => { showToast(t('alertImgLoadErr'), 'error'); };
                         img.onload = () => { resizeCanvas(); restoreState(data, true); saveFloorplanImage(); autoSave(); };
                         img.src = data.imgSrc;
                     } else if (img.src) {
@@ -806,14 +897,14 @@ const i18n = {
                         autoSave();
                     } else {
                         pendingPlanData = data;
-                        alert(t('alertNoImgPlan'));
+                        showToast(t('alertNoImgPlan'), 'error');
                     }
-                } catch (err) { alert(t('alertJsonErr')); }
+                } catch (err) { showToast(t('alertJsonErr'), 'error'); }
             };
             reader.readAsText(file);
         } else if (file.type === 'application/pdf' || nameLower.endsWith('.pdf')) {
             if (!window.pdfjsLib) {
-                alert(t(window.location.protocol === 'file:' ? 'alertPdfFileProto' : 'alertPdfErr'));
+                showToast(t(window.location.protocol === 'file:' ? 'alertPdfFileProto' : 'alertPdfErr'), 'error');
                 return;
             }
             reader.onload = event => {
@@ -825,7 +916,7 @@ const i18n = {
             reader.onload = ev => {
                 const dataUrl = ENGINE.parseDxfToImageDataUrl(ev.target.result);
                 if (!dataUrl) {
-                    alert(t('alertDxfErr'));
+                    showToast(t('alertDxfErr'), 'error');
                     return;
                 }
                 loadImageData(dataUrl, false);
@@ -835,7 +926,7 @@ const i18n = {
             reader.onload = ev => loadImageData(ev.target.result, false);
             reader.readAsDataURL(file);
         } else {
-            alert(t('alertUnsupportedFile'));
+            showToast(t('alertUnsupportedFile'), 'error');
         }
     }
 
@@ -846,20 +937,35 @@ const i18n = {
         e.target.value = '';
     });
 
+    let dragDepth = 0;
+    window.addEventListener('dragenter', e => {
+        e.preventDefault();
+        dragDepth++;
+        if (dropOverlay) dropOverlay.classList.remove('hidden');
+    });
+
     window.addEventListener('dragover', e => {
         e.preventDefault();
         e.dataTransfer.dropEffect = 'copy';
     });
 
+    window.addEventListener('dragleave', e => {
+        e.preventDefault();
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0 && dropOverlay) dropOverlay.classList.add('hidden');
+    });
+
     window.addEventListener('drop', e => {
         e.preventDefault();
+        dragDepth = 0;
+        if (dropOverlay) dropOverlay.classList.add('hidden');
         const file = e.dataTransfer.files[0];
         if (file) handleFileLoad(file);
     });
 
     function loadImageData(src, fromPdf = false) {
         if (!isSafeRasterDataUrl(src)) {
-            alert(t('alertInvalidImg'));
+            showToast(t('alertInvalidImg'), 'error');
             return;
         }
         if (!fromPdf) {
@@ -868,7 +974,7 @@ const i18n = {
             pdfCurrentPage = 1;
             updatePdfPageUI();
         }
-        img.onerror = () => { alert(t('alertImgLoadErr')); };
+        img.onerror = () => { showToast(t('alertImgLoadErr'), 'error'); };
         img.onload = () => {
             resizeCanvas();
             if (pendingPlanData) {
@@ -1181,8 +1287,8 @@ const i18n = {
         if (!e.target.closest('#layers-menu-wrap')) closeLayersDropdown();
     });
 
-    function renameDevice(d) {
-        const newName = prompt(t('promptRename'), d.name || deviceShortnames[d.type]);
+    async function renameDevice(d) {
+        const newName = await showPrompt(t('promptRename'), d.name || deviceShortnames[d.type]);
         if (newName !== null) {
             const normalized = newName.trim() === "" ? null : newName.trim();
             if (d.name !== normalized) {
@@ -1256,14 +1362,25 @@ const i18n = {
         const tag = e.target.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) {
             if (e.key === 'Escape') {
-                if (document.getElementById('switch-modal-overlay').classList.contains('open')) {
+                if (dialogOverlay.classList.contains('open')) {
+                    e.preventDefault(); closeCustomDialog(null);
+                } else if (document.getElementById('switch-modal-overlay').classList.contains('open')) {
                     e.preventDefault(); closeSwModal();
                 } else if (document.getElementById('bom-modal-overlay').classList.contains('open')) {
                     e.preventDefault(); closeBomModal();
                 } else if (document.getElementById('info-modal-overlay').classList.contains('open')) {
                     e.preventDefault(); closeInfoModal();
+                } else if (document.getElementById('shortcuts-modal-overlay').classList.contains('open')) {
+                    e.preventDefault(); closeShortcutsModal();
                 }
             }
+            return;
+        }
+
+        if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            e.preventDefault();
+            if (document.getElementById('shortcuts-modal-overlay').classList.contains('open')) closeShortcutsModal();
+            else openShortcutsModal();
             return;
         }
 
@@ -1352,6 +1469,14 @@ const i18n = {
             e.preventDefault();
             if (fileDropdown.classList.contains('open')) {
                 closeFileDropdown();
+                return;
+            }
+            if (dialogOverlay.classList.contains('open')) {
+                closeCustomDialog(null);
+                return;
+            }
+            if (document.getElementById('shortcuts-modal-overlay').classList.contains('open')) {
+                closeShortcutsModal();
                 return;
             }
             if (document.getElementById('switch-modal-overlay').classList.contains('open')) {
@@ -1457,6 +1582,8 @@ const i18n = {
     setupModalFocusTrap(document.getElementById('switch-modal'));
     setupModalFocusTrap(document.getElementById('bom-modal'));
     setupModalFocusTrap(document.getElementById('info-modal'));
+    setupModalFocusTrap(document.getElementById('dialog-modal'));
+    setupModalFocusTrap(document.getElementById('shortcuts-modal'));
 
     function getDefaultPortCount(type) {
         if (type === 'switch' || type === 'patch' || type === 'patchpanel') return 24;
@@ -1957,6 +2084,28 @@ const i18n = {
         };
     }
 
+    function getCameraRotateHandle(d, pos) {
+        if (!pixelsPerMeter) return null;
+        const rangePx = (d.fovRangeM || 20) * pixelsPerMeter;
+        const dist = Math.min(rangePx * 0.55, 54 / zoom);
+        const rad = ((d.fovRotation ?? 0) * Math.PI) / 180;
+        return { x: pos.x + Math.cos(rad) * dist, y: pos.y + Math.sin(rad) * dist };
+    }
+
+    function getCameraHandleHit(wPos) {
+        if (!layers.cctv || !pixelsPerMeter) return null;
+        const hit = 12 / zoom;
+        for (let i = devices.length - 1; i >= 0; i--) {
+            const d = devices[i];
+            if (d.type !== 'camera') continue;
+            const h = getCameraRotateHandle(d, getDeviceDrawPos(i));
+            if (h && Math.hypot(h.x - wPos.x, h.y - wPos.y) < hit) {
+                return { index: i };
+            }
+        }
+        return null;
+    }
+
     // --- EGÉR ÉS ÉRINTŐ ESEMÉNYEK ---
     function handleStart(e, isTouch) {
         if (!img.src || contextMenu.style.display === 'flex') return;
@@ -2046,15 +2195,20 @@ const i18n = {
         }
 
         if (activePlaceDevice && btn === 0) {
-            let labelName = null;
             if (activePlaceDevice === 'note') {
-                const entered = prompt(t('promptNote'), 'Label');
-                if (entered === null) return;
-                labelName = entered.trim() || 'Label';
+                const placePos = applyGridSnap(wPos);
+                showPrompt(t('promptNote'), 'Label').then(entered => {
+                    if (entered === null) return;
+                    pushUndoSnapshot();
+                    devices.push({ id: genId(), type: 'note', x: placePos.x, y: placePos.y, name: entered.trim() || 'Label' });
+                    redraw();
+                    autoSave();
+                });
+                return;
             }
             pushUndoSnapshot();
             let p = applyGridSnap(wPos);
-            devices.push({ id: genId(), type: activePlaceDevice, x: p.x, y: p.y, name: labelName });
+            devices.push({ id: genId(), type: activePlaceDevice, x: p.x, y: p.y, name: null });
             redraw();
             autoSave();
             return;
@@ -2097,6 +2251,15 @@ const i18n = {
                 });
                 redraw();
             };
+
+            // 0. Camera FOV rotation handle
+            const camHit = getCameraHandleHit(wPos);
+            if (camHit) {
+                pendingDragSnapshot = captureStateSnapshot();
+                draggedPoint = { type: 'cam-rotate', index: camHit.index };
+                redraw();
+                return;
+            }
 
             // 1. Non-rack devices take priority (including devices stacked inside a rack)
             if (hov && hov.type === 'device' && devices[hov.index].type !== 'rack') {
@@ -2349,6 +2512,19 @@ const i18n = {
                 return;
             }
 
+            if (draggedPoint.type === 'cam-rotate') {
+                const d = devices[draggedPoint.index];
+                if (d) {
+                    const pos = getDeviceDrawPos(draggedPoint.index);
+                    let deg = Math.atan2(wPos.y - pos.y, wPos.x - pos.x) * 180 / Math.PI;
+                    if (e.shiftKey) deg = Math.round(deg / 15) * 15;
+                    d.fovRotation = ((Math.round(deg) % 360) + 360) % 360;
+                    canvasContainer.classList.add('grabbing');
+                    scheduleRedraw();
+                }
+                return;
+            }
+
             if (draggedPoint.type === 'rack-resize') {
                 let rawPos = getWorldPos(e);
                 if (isTouch) rawPos.y -= 40 / zoom;
@@ -2405,12 +2581,16 @@ const i18n = {
                 scheduleRedraw();
             }
         } else if (mode === 'select' && !isSpacePressed) {
-            const hov = findHoveredPoint(wPos);
-            if (hov && hov.type === 'device' && devices[hov.index].type !== 'rack') {
-                canvasContainer.style.cursor = 'pointer';
+            if (getCameraHandleHit(wPos)) {
+                canvasContainer.style.cursor = 'grab';
             } else {
-                const rackHit = getRackEdgeHit(wPos);
-                canvasContainer.style.cursor = rackHit ? getResizeCursor(rackHit.edges) : '';
+                const hov = findHoveredPoint(wPos);
+                if (hov && hov.type === 'device' && devices[hov.index].type !== 'rack') {
+                    canvasContainer.style.cursor = 'pointer';
+                } else {
+                    const rackHit = getRackEdgeHit(wPos);
+                    canvasContainer.style.cursor = rackHit ? getResizeCursor(rackHit.edges) : '';
+                }
             }
         } else if (mode === 'connect' && connectState.devA) {
             isShiftPressed = !!e.shiftKey;
@@ -2635,9 +2815,9 @@ const i18n = {
     });
 
     // Gombok logika & UNDO / REDO
-    btnSetScale.addEventListener('click', () => {
+    btnSetScale.addEventListener('click', async () => {
         if (scalePoints.length !== 2) return;
-        const val = prompt(t('promptMeter'));
+        const val = await showPrompt(t('promptMeter'), '10');
         if (val) {
             const parsed = parseFloat(val.replace(',', '.'));
             if (!isNaN(parsed) && parsed > 0) {
@@ -2648,8 +2828,9 @@ const i18n = {
                 updateUndoButton();
                 redraw();
                 autoSave();
+                showToast(t('toastScaleSet'), 'success');
             } else {
-                alert(t('statScaleInvalid'));
+                showToast(t('statScaleInvalid'), 'error');
             }
         }
     });
@@ -2744,9 +2925,9 @@ const i18n = {
 
     btnRedo.addEventListener('click', performRedo);
 
-    btnClear.addEventListener('click', () => {
+    btnClear.addEventListener('click', async () => {
         closeFileDropdown();
-        if (confirm(t('confirmClear'))) {
+        if (await showConfirm(t('confirmClear'))) {
             pushUndoSnapshot();
             scalePoints = [];
             cables = [{ type: selectCableType.value || 'cat6', points: [] }];
@@ -2763,6 +2944,7 @@ const i18n = {
             updateContextualUI();
             redraw();
             autoSave();
+            showToast(t('toastCleared'), 'info');
         }
     });
 
@@ -2783,6 +2965,7 @@ const i18n = {
         a.download = "workspace.plan";
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(t('toastSavedPlan'), 'success');
     });
 
     function buildCableLabelList() {
@@ -2846,6 +3029,7 @@ const i18n = {
                 bomDropMeters,
                 theme
             });
+            showToast(t('toastExportPdf'), 'success');
         } catch (e) {
             console.error("PDF export failed, falling back to PNG", e);
             const link = document.createElement('a');
@@ -2858,9 +3042,9 @@ const i18n = {
         redraw();
     });
 
-    document.getElementById('btn-wipe-storage').addEventListener('click', () => {
+    document.getElementById('btn-wipe-storage').addEventListener('click', async () => {
         closeFileDropdown();
-        if (!confirm(t('confirmWipeStorage'))) return;
+        if (!(await showConfirm(t('confirmWipeStorage')))) return;
         if (autoSaveTimer !== null) {
             clearTimeout(autoSaveTimer);
             autoSaveTimer = null;
@@ -2893,6 +3077,7 @@ const i18n = {
         updateUndoButton();
         document.getElementById('upload').value = '';
         redraw();
+        showToast(t('toastWiped'), 'info');
     });
 
     document.getElementById('btn-autosave').addEventListener('click', (e) => {
@@ -2962,6 +3147,7 @@ const i18n = {
         a.download = filename;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(t('toastExportCsv'), 'success');
     }
 
     function computeBomData() {
@@ -3089,6 +3275,20 @@ const i18n = {
             p.textContent = t('bomEmpty');
             bomContent.appendChild(p);
         } else {
+            const hasOver90 = pixelsPerMeter && cables.some(c => {
+                if (!COPPER_CABLE_TYPES.has(c.type)) return false;
+                const pts = getCablePoints(c) || c.points;
+                if (!pts || pts.length < 2) return false;
+                let len = 0;
+                for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y) / pixelsPerMeter;
+                return len > 90;
+            });
+            if (hasOver90) {
+                const warn = document.createElement('p');
+                warn.className = 'bom-status-overload';
+                warn.textContent = t('copperLimitWarn');
+                bomContent.appendChild(warn);
+            }
             let sumRuns = 0, sumNet = 0, sumTot = 0, sumCost = 0;
             const cRows = cKeys.map(k => {
                 const st = cableStats[k];
@@ -3225,10 +3425,84 @@ const i18n = {
         try {
             const { jsPDF } = window.jspdf;
             ENGINE.generateCableLabelsPdf(jsPDF, list);
+            showToast(t('toastExportLabels'), 'success');
         } catch (err) {
             console.error('Label PDF export failed:', err);
         }
     });
+
+    const shortcutsOverlay = document.getElementById('shortcuts-modal-overlay');
+    const shortcutsList = document.getElementById('shortcuts-list');
+    let lastFocusedBeforeShortcuts = null;
+
+    function renderShortcutsModal() {
+        const items = lang === 'hu'
+            ? [
+                ['V / D', 'Kijelölés, mozgatás, rack/kamera méretezés'],
+                ['S', 'Méretarány kalibrálás'],
+                ['M / N', 'Kábel rajzolása / Új kábel'],
+                ['W / Q', 'Nyomvonal rajzolása / Új nyomvonal'],
+                ['L', 'RF / takarófal rajzolása'],
+                ['C', 'Port-port összekötés (Connect)'],
+                ['E / Del', 'Törlés mód / Kijelölt elemek törlése'],
+                ['Shift (rajzolás)', '90° / 45° Ortho szög-rögzítés'],
+                ['Enter / Dupla klikk', 'Aktív kábel vagy nyomvonal lezárása'],
+                ['Space + húzás', 'Vászon mozgatása (Pan)'],
+                ['Ctrl + D', 'Kijelölt eszközök duplikálása'],
+                ['Nyilak / Shift+Nyíl', 'Finommozgatás (2px / 10px)'],
+                ['Ctrl + Z / Y', 'Visszavonás / Újra'],
+                ['O / ?', 'Fájl megnyitása / Gyorsbillentyűk']
+              ]
+            : [
+                ['V / D', 'Select, move, resize rack, rotate camera'],
+                ['S', 'Calibrate scale'],
+                ['M / N', 'Draw cables / Start new cable'],
+                ['W / Q', 'Draw wire-way / Start new wire-way'],
+                ['L', 'Draw RF / occlusion wall'],
+                ['C', 'Connect device ports'],
+                ['E / Del', 'Delete tool / Delete selected'],
+                ['Shift (drawing)', '90° / 45° Ortho angle snap'],
+                ['Enter / Dbl-click', 'Finish active cable or wire-way'],
+                ['Space + Drag', 'Pan canvas'],
+                ['Ctrl + D', 'Duplicate selected devices'],
+                ['Arrows / Shift+Arr', 'Nudge selected (2px / 10px)'],
+                ['Ctrl + Z / Y', 'Undo / Redo'],
+                ['O / ?', 'Open file / Shortcuts help']
+              ];
+        const grid = document.createElement('div');
+        grid.className = 'shortcuts-grid';
+        items.forEach(([key, desc]) => {
+            const row = document.createElement('div');
+            row.className = 'shortcut-row';
+            const d = document.createElement('span');
+            d.textContent = desc;
+            const k = document.createElement('kbd');
+            k.className = 'shortcut-kbd';
+            k.textContent = key;
+            row.append(d, k);
+            grid.appendChild(row);
+        });
+        shortcutsList.replaceChildren(grid);
+    }
+
+    function openShortcutsModal() {
+        closeFileDropdown();
+        lastFocusedBeforeShortcuts = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        renderShortcutsModal();
+        shortcutsOverlay.classList.add('open');
+        document.getElementById('shortcuts-btn-close').focus();
+    }
+
+    function closeShortcutsModal() {
+        shortcutsOverlay.classList.remove('open');
+        if (lastFocusedBeforeShortcuts && typeof lastFocusedBeforeShortcuts.focus === 'function') lastFocusedBeforeShortcuts.focus();
+        lastFocusedBeforeShortcuts = null;
+    }
+
+    btnShortcutsModal.addEventListener('click', openShortcutsModal);
+    document.getElementById('shortcuts-modal-close').addEventListener('click', closeShortcutsModal);
+    document.getElementById('shortcuts-btn-close').addEventListener('click', closeShortcutsModal);
+    shortcutsOverlay.addEventListener('click', e => { if (e.target === shortcutsOverlay) closeShortcutsModal(); });
 
     btnInfoModal.addEventListener('click', openInfoModal);
     document.getElementById('info-modal-close').addEventListener('click', closeInfoModal);
@@ -3441,6 +3715,25 @@ const i18n = {
                     });
                     ctx.setLineDash([]);
                     ctx.restore();
+
+                    if (mode === 'select' && !isExport) {
+                        const h = getCameraRotateHandle(d, pos);
+                        if (h) {
+                            ctx.save();
+                            ctx.strokeStyle = '#e64553';
+                            ctx.lineWidth = 1.5 / zoom;
+                            ctx.beginPath();
+                            ctx.moveTo(pos.x, pos.y);
+                            ctx.lineTo(h.x, h.y);
+                            ctx.stroke();
+                            ctx.fillStyle = '#ffffff';
+                            ctx.beginPath();
+                            ctx.arc(h.x, h.y, 5 / zoom, 0, 2 * Math.PI);
+                            ctx.fill();
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+                    }
                 });
             }
 
@@ -3531,15 +3824,17 @@ const i18n = {
                     }
                 }
 
-                const typeColor = Object.hasOwn(CABLE_TYPES, cableObj.type) ? CABLE_TYPES[cableObj.type].color : '#f5bde6';
-                ctx.strokeStyle = typeColor; ctx.lineWidth = (cIndex === activeCableIndex ? 5 : 3) / zoom; ctx.fillStyle = 'white';
+                const overCopperLimit = !!(pixelsPerMeter && COPPER_CABLE_TYPES.has(cableObj.type) && cableLenMeters > 90);
+                const typeColor = overCopperLimit ? '#c00c33' : (Object.hasOwn(CABLE_TYPES, cableObj.type) ? CABLE_TYPES[cableObj.type].color : '#f5bde6');
+                ctx.strokeStyle = typeColor; ctx.lineWidth = (cIndex === activeCableIndex ? 5 : (overCopperLimit ? 4 : 3)) / zoom; ctx.fillStyle = 'white';
                 ctx.beginPath(); ctx.moveTo(cable[0].x, cable[0].y);
                 for (let i = 1; i < cable.length; i++) ctx.lineTo(cable[i].x, cable[i].y); ctx.stroke();
 
                 if (layers.labels && pixelsPerMeter && cableLenMeters > 0) {
                     const mid = getPolylineMidpoint(cable);
                     const idPrefix = cableObj.code ? `${cableObj.code} · ` : '';
-                    if (mid) cableLabelsToDraw.push({ x: mid.x, y: mid.y, text: `${idPrefix}${cableLenMeters.toFixed(1)} m`, color: typeColor });
+                    const warnSuffix = overCopperLimit ? ' !' : '';
+                    if (mid) cableLabelsToDraw.push({ x: mid.x, y: mid.y, text: `${idPrefix}${cableLenMeters.toFixed(1)} m${warnSuffix}`, color: typeColor });
                 }
                 
                 if (!isSmart) {
@@ -3826,6 +4121,10 @@ const i18n = {
         // Close camera transform
         ctx.restore();
 
+        if (btnZoomReset) {
+            btnZoomReset.textContent = `${Math.round(zoom * 100)}%`;
+        }
+
         // Update measurements DOM only when values or language actually change
         if (pixelsPerMeter) {
             const activeKeys = Object.keys(typeLengths).filter(k => typeLengths[k] > 0);
@@ -3877,7 +4176,7 @@ const i18n = {
             if (!data || typeof data !== 'object' || Array.isArray(data)) return;
             const storedImg = localStorage.getItem(STORAGE_IMG_KEY) || data.imgSrc;
             if (storedImg && isSafeRasterDataUrl(storedImg)) {
-                img.onerror = () => { alert(t('alertImgLoadErr')); };
+                img.onerror = () => { showToast(t('alertImgLoadErr'), 'error'); };
         img.onload = () => { resizeCanvas(); restoreState(data, true); };
                 img.src = storedImg;
             } else {

@@ -8,7 +8,7 @@
     <title>Measurer app</title>
     <script type="module" src="./vendor/pdf.min.mjs" integrity="sha384-6MTG6VynDVMfHzijur0VKc9BdrA6HaXHZd+pK6iGWh2acDj3CibR0CRwHizMoy1N"></script>
     <script defer src="./vendor/jspdf.umd.min.js" integrity="sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3"></script>
-    <link rel="stylesheet" href="style.css?v=3.0">
+    <link rel="stylesheet" href="style.css?v=3.1">
 </head>
 <body data-theme="light">
 
@@ -74,6 +74,10 @@
                     <span data-i18n="btnWipeStorage">Wipe Saved</span>
                 </button>
                 <div class="dropdown-divider" role="separator"></div>
+                <button id="btn-shortcuts-modal" type="button" class="dropdown-item" role="menuitem">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="6" y1="8" x2="6.01" y2="8"></line><line x1="10" y1="8" x2="10.01" y2="8"></line><line x1="14" y1="8" x2="14.01" y2="8"></line><line x1="18" y1="8" x2="18.01" y2="8"></line><line x1="8" y1="16" x2="16" y2="16"></line></svg>
+                    <span data-i18n="btnShortcuts">Shortcuts (?)</span>
+                </button>
                 <button id="btn-info-modal" type="button" class="dropdown-item" role="menuitem">
                     <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
                     <span data-i18n="btnInfo">Privacy &amp; Info</span>
@@ -225,6 +229,17 @@
 
     <main id="canvas-container">
         <canvas id="canvas"></canvas>
+        <div id="empty-state" class="empty-state">
+            <div class="empty-state-card">
+                <svg class="icon empty-state-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                <h2 data-i18n="emptyTitle">Drop a floorplan to start</h2>
+                <p data-i18n="emptySub">PNG, JPEG, WebP, PDF, DXF, or .plan workspace</p>
+                <button id="btn-empty-open" type="button" class="action" data-i18n="emptyBtn">Open File (O)</button>
+            </div>
+        </div>
+        <div id="drop-overlay" class="drop-overlay hidden" aria-hidden="true">
+            <div class="drop-overlay-box" data-i18n="dropHint">Drop file to load floorplan</div>
+        </div>
         <div id="pdf-page-controls" class="pdf-page-pill hidden" role="group" aria-label="PDF Page Selector">
             <button id="btn-pdf-prev" type="button" class="icon-btn" title="Previous Page" data-i18n-title="titlePdfPrev" aria-label="Previous Page">
                 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -242,9 +257,7 @@
             <button id="btn-zoom-out" type="button" class="icon-btn" title="Zoom Out" data-i18n-title="titleZoomOut" aria-label="Zoom Out">
                 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             </button>
-            <button id="btn-zoom-reset" type="button" class="icon-btn" title="Reset View" data-i18n-title="titleZoomReset" aria-label="Reset View">
-                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
-            </button>
+            <button id="btn-zoom-reset" type="button" class="zoom-pct-btn" title="Reset View" data-i18n-title="titleZoomReset" aria-label="Reset View">100%</button>
         </div>
     </main>
 </div>
@@ -426,7 +439,51 @@
   </div>
 </div>
 
-<script defer src="engine.js?v=3.0"></script>
-<script defer src="app.js?v=3.0"></script>
+<!-- CUSTOM PROMPT / CONFIRM DIALOG -->
+<div id="dialog-modal-overlay" class="modal-overlay">
+  <div id="dialog-modal" class="app-modal app-modal-sm" role="dialog" aria-modal="true" aria-labelledby="dialog-modal-title">
+    <div class="app-modal-header">
+      <div class="app-modal-title">
+        <span id="dialog-modal-title">Confirm</span>
+      </div>
+      <button id="dialog-modal-close" type="button" class="icon-btn modal-close-btn" title="Close" data-i18n-title="titleClose" aria-label="Close">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="app-modal-body">
+      <p id="dialog-modal-msg" class="dialog-msg"></p>
+      <label for="dialog-modal-input" class="visually-hidden">Value</label>
+      <input id="dialog-modal-input" class="dialog-input hidden" type="text">
+    </div>
+    <div class="app-modal-footer">
+      <button id="dialog-btn-cancel" type="button" data-i18n="btnCancel">Cancel</button>
+      <button id="dialog-btn-ok" type="button" class="action" data-i18n="btnOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- KEYBOARD SHORTCUTS MODAL -->
+<div id="shortcuts-modal-overlay" class="modal-overlay">
+  <div id="shortcuts-modal" class="app-modal app-modal-sm" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title">
+    <div class="app-modal-header">
+      <div class="app-modal-title">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="8" y1="16" x2="16" y2="16"></line></svg>
+        <span id="shortcuts-modal-title" data-i18n="shortcutsTitle">Keyboard Shortcuts</span>
+      </div>
+      <button id="shortcuts-modal-close" type="button" class="icon-btn modal-close-btn" title="Close" data-i18n-title="titleClose" aria-label="Close">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="app-modal-body" id="shortcuts-list"></div>
+    <div class="app-modal-footer">
+      <button id="shortcuts-btn-close" type="button" class="action" data-i18n="titleClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+
+<script defer src="engine.js?v=3.1"></script>
+<script defer src="app.js?v=3.1"></script>
 </body>
 </html>
