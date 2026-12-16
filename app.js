@@ -3668,14 +3668,15 @@ const i18n = {
                     const hmKey = `${img.width}x${img.height}|${pixelsPerMeter.toFixed(3)}|${aps.map(a => `${a.x.toFixed(1)},${a.y.toFixed(1)},${a.wifiRadius}`).join(';')}|${walls.map(w => `${w.x1.toFixed(1)},${w.y1.toFixed(1)},${w.x2.toFixed(1)},${w.y2.toFixed(1)},${w.material}`).join(';')}`;
                     if (heatmapCache.key !== hmKey) {
                         heatmapCache.key = hmKey;
-                        heatmapCache.canvas = ENGINE.renderWifiHeatmapCanvas(img.width, img.height, aps, walls, pixelsPerMeter);
+                        heatmapCache.result = ENGINE.renderWifiHeatmapCanvas(img.width, img.height, aps, walls, pixelsPerMeter);
                     }
-                    if (heatmapCache.canvas) {
+                    if (heatmapCache.result && heatmapCache.result.canvas) {
+                        const hm = heatmapCache.result;
                         ctx.save();
                         ctx.imageSmoothingEnabled = true;
                         ctx.imageSmoothingQuality = 'high';
-                        ctx.filter = 'blur(4px)';
-                        ctx.drawImage(heatmapCache.canvas, 0, 0, img.width, img.height);
+                        if (walls.length > 0) ctx.filter = 'blur(3px)';
+                        ctx.drawImage(hm.canvas, hm.x, hm.y, hm.w, hm.h);
                         ctx.restore();
                     }
                 }

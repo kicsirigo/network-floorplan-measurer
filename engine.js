@@ -104,15 +104,58 @@
 
     function renderWifiHeatmapCanvas(imgW, imgH, aps, walls, pixelsPerMeter) {
         if (!imgW || !imgH || !aps.length || !pixelsPerMeter) return null;
-        const maxGrid = 360;
-        const scale = Math.min(1, maxGrid / Math.max(imgW, imgH));
-        const gw = Math.max(24, Math.round(imgW * scale));
-        const gh = Math.max(24, Math.round(imgH * scale));
+
+        // Compute tight bounding box covering all AP coverage zones so large PDFs keep high resolution
+        let minX = imgW, minY = imgH, maxX = 0, maxY = 0;
+        const apData = aps.map(ap => {
+            const radM = Math.max(1, ap.wifiRadius || 12);
+            const maxR = radM * 1.45;
+            const maxRPx = maxR * pixelsPerMeter;
+            minX = Math.min(minX, ap.x - maxRPx);
+            minY = Math.min(minY, ap.y - maxRPx);
+            maxX = Math.max(maxX, ap.x + maxRPx);
+            maxY = Math.max(maxY, ap.y + maxRPx);
+            return { x: ap.x, y: ap.y, radM, maxR, maxRPx };
+        });
+
+        const bx = Math.max(0, Math.floor(minX));
+        const by = Math.max(0, Math.floor(minY));
+        const bx2 = Math.min(imgW, Math.ceil(maxX));
+        const by2 = Math.min(imgH, Math.ceil(maxY));
+        const bw = bx2 - bx;
+        const bh = by2 - by;
+        if (bw <= 2 || bh <= 2) return null;
+
+        const maxGrid = walls.length > 0 ? 520 : 640;
+        const scale = Math.min(1, maxGrid / Math.max(bw, bh));
+        const gw = Math.max(48, Math.round(bw * scale));
+        const gh = Math.max(48, Math.round(bh * scale));
 
         const off = document.createElement('canvas');
         off.width = gw;
         off.height = gh;
         const octx = off.getContext('2d');
+
+        // Fast infinite-smoothness radial gradients when no RF walls exist
+        if (walls.length === 0) {
+            apData.forEach(ap => {
+                const cx = (ap.x - bx) * (gw / bw);
+                const cy = (ap.y - by) * (gh / bh);
+                const r = ap.maxRPx * (gw / bw);
+                const grad = octx.createRadialGradient(cx, cy, 0, cx, cy, r);
+                grad.addColorStop(0.00, 'rgba(46, 204, 113, 0.44)');
+                grad.addColorStop(0.32, 'rgba(130, 214, 96, 0.38)');
+                grad.addColorStop(0.58, 'rgba(245, 178, 68, 0.30)');
+                grad.addColorStop(0.80, 'rgba(237, 115, 96, 0.16)');
+                grad.addColorStop(1.00, 'rgba(237, 95, 100, 0.00)');
+                octx.fillStyle = grad;
+                octx.beginPath();
+                octx.arc(cx, cy, r, 0, 2 * Math.PI);
+                octx.fill();
+            });
+            return { canvas: off, x: bx, y: by, w: bw, h: bh };
+        }
+
         const imgData = octx.createImageData(gw, gh);
         const buf = imgData.data;
 
@@ -121,26 +164,24 @@
             db: (Object.hasOwn(WALL_MATERIALS, w.material) ? WALL_MATERIALS[w.material].db : 6)
         }));
 
-        const cellW = imgW / gw;
-        const cellH = imgH / gh;
+        const cellW = bw / gw;
+        const cellH = bh / gh;
 
         for (let gy = 0; gy < gh; gy++) {
-            const wy = (gy + 0.5) * cellH;
+            const wy = by + (gy + 0.5) * cellH;
             for (let gx = 0; gx < gw; gx++) {
-                const wx = (gx + 0.5) * cellW;
+                const wx = bx + (gx + 0.5) * cellW;
                 let bestDbm = -120;
+                let bestFade = 0;
 
-                for (let a = 0; a < aps.length; a++) {
-                    const ap = aps[a];
+                for (let a = 0; a < apData.length; a++) {
+                    const ap = apData[a];
                     const distPx = Math.hypot(wx - ap.x, wy - ap.y);
                     const distM = distPx / pixelsPerMeter;
-                    const maxR = (ap.wifiRadius || 12) * 1.35;
-                    if (distM > maxR) continue;
+                    if (distM >= ap.maxR) continue;
 
-                    // Tuned indoor log-distance path loss so radius matches ~ -75 dBm edge
-                    const tx = 20;
-                    const refRatio = Math.max(0.4, distM) / Math.max(1, ap.wifiRadius || 12);
-                    let rssi = tx - (95 + 28 * Math.log10(refRatio));
+                    const refRatio = Math.max(0.25, distM) / ap.radM;
+                    let rssi = -68 - 32 * Math.log10(refRatio);
 
                     for (let w = 0; w < wallMeta.length; w++) {
                         const wl = wallMeta[w];
@@ -148,32 +189,39 @@
                             rssi -= wl.db;
                         }
                     }
-                    if (rssi > bestDbm) bestDbm = rssi;
+
+                    // Smooth radial edge taper so alpha hits 0 cleanly at maxR (no circular cliff)
+                    const edgeT = Math.max(0, 1 - distM / ap.maxR);
+                    const edgeFade = Math.min(1, edgeT * 3.5);
+                    if (rssi > bestDbm) {
+                        bestDbm = rssi;
+                        bestFade = edgeFade;
+                    }
                 }
 
-                if (bestDbm < -88) continue;
+                if (bestDbm < -88 || bestFade <= 0.001) continue;
                 const idx = (gy * gw + gx) * 4;
                 let r = 0, g = 0, b = 0, alpha = 0;
                 if (bestDbm >= -55) {
-                    r = 46; g = 204; b = 113; alpha = 104;
+                    r = 46; g = 204; b = 113; alpha = 108;
                 } else if (bestDbm >= -65) {
                     const t = (bestDbm + 65) / 10;
-                    r = Math.round(166 - 120 * t); g = Math.round(218 - 14 * t); b = Math.round(70 + 43 * t); alpha = Math.round(92 + 12 * t);
+                    r = Math.round(166 - 120 * t); g = Math.round(218 - 14 * t); b = Math.round(70 + 43 * t); alpha = Math.round(92 + 16 * t);
                 } else if (bestDbm >= -74) {
                     const t = (bestDbm + 74) / 9;
-                    r = Math.round(245 - 79 * t); g = Math.round(169 + 49 * t); b = Math.round(60 + 10 * t); alpha = Math.round(76 + 16 * t);
+                    r = Math.round(245 - 79 * t); g = Math.round(169 + 49 * t); b = Math.round(60 + 10 * t); alpha = Math.round(74 + 18 * t);
                 } else {
                     const t = Math.max(0, (bestDbm + 88) / 14);
-                    r = 237; g = Math.round(95 + 74 * t); b = 100; alpha = Math.round(76 * t * t);
+                    r = 237; g = Math.round(95 + 74 * t); b = 100; alpha = Math.round(74 * t * t);
                 }
                 buf[idx] = r;
                 buf[idx + 1] = g;
                 buf[idx + 2] = b;
-                buf[idx + 3] = alpha;
+                buf[idx + 3] = Math.round(alpha * bestFade);
             }
         }
         octx.putImageData(imgData, 0, 0);
-        return off;
+        return { canvas: off, x: bx, y: by, w: bw, h: bh };
     }
 
     function parseDxfToImageDataUrl(dxfText) {
